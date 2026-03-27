@@ -1,7 +1,7 @@
 package com.hotel_management.filter;
 
 import com.hotel_management.security.CustomUserDetailsService;
-import com.hotel_management.utils.JwtUtil;
+import com.hotel_management.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,7 +20,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JwtUtil jwtUtil;
+    private final JwtService jwtUtil;
 
     private final CustomUserDetailsService customUserDetailsService;
 

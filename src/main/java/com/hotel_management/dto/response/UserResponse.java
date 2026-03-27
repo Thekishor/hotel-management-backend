@@ -1,9 +1,9 @@
 package com.hotel_management.dto.response;
 
 import lombok.*;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -12,15 +12,11 @@ import java.util.List;
 @Builder
 public class UserResponse {
 
-    private Long id;
-
-    private String name;
-
+    private UUID id;
+    private String firstName;
+    private String lastName;
     private String email;
-
-    private String phone;
-
+    private String phoneNumber;
     private String role;
-
     private List<BookingResponse> bookingResponses = new ArrayList<>();
 }

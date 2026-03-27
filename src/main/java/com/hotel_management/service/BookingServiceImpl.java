@@ -5,16 +5,16 @@ import com.hotel_management.dto.response.BookingResponse;
 import com.hotel_management.entity.Booking;
 import com.hotel_management.entity.Room;
 import com.hotel_management.entity.User;
-import com.hotel_management.exception.RoomNotFoundException;
-import com.hotel_management.exception.UserNotFoundException;
 import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.repository.UserRepository;
-import com.hotel_management.utils.Utils;
+import com.hotel_management.entity.Mapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.List;
 
 @Service
@@ -22,12 +22,13 @@ import java.util.List;
 public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository bookingRepository;
-
     private final RoomService roomService;
-
     private final RoomRepository roomRepository;
-
     private final UserRepository userRepository;
+    private static final SecureRandom secureRandom = new SecureRandom();
+
+    @Value("${alphanumeric.string}")
+    private final String alphanumeric;
 
     @Override
     public String saveBooking(Long roomId, Long userId, BookingRequest request) {
@@ -46,10 +47,10 @@ public class BookingServiceImpl implements BookingService {
                 throw new Exception("Room not available for selected date range");
             }
 
-            Booking booking = Utils.mapBookingRequestToBooking(request);
+            Booking booking = Mapper.mapBookingRequestToBooking(request);
             booking.setRoom(room);
             booking.setUser(user);
-            final String confirmationCode = Utils.generateRandomConfirmationCode(10);
+            final String confirmationCode = generateRandomConfirmationCode(14);
             booking.setBookingConfirmationCode(confirmationCode);
             bookingRepository.save(booking);
             return confirmationCode;
@@ -58,12 +59,22 @@ public class BookingServiceImpl implements BookingService {
         }
     }
 
+    public String generateRandomConfirmationCode(int length) {
+        StringBuilder stringBuilder = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            int randomIndex = secureRandom.nextInt(alphanumeric.length());
+            char randomChar = alphanumeric.charAt(randomIndex);
+            stringBuilder.append(randomChar);
+        }
+        return stringBuilder.toString();
+    }
+
     @Override
     public BookingResponse findBookingByConfirmationCode(String confirmationCode) {
         try {
             Booking booking = bookingRepository.findByBookingConfirmationCode(confirmationCode)
                     .orElseThrow(() -> new RuntimeException("Booking not found"));
-            return Utils.mapBookingEntityToBookingResponsePlusBookedRoom(booking, true);
+            return Mapper.mapBookingEntityToBookingResponsePlusBookedRoom(booking, true);
         } catch (Exception exception) {
             throw new RuntimeException(exception.getMessage());
         }
@@ -73,7 +84,7 @@ public class BookingServiceImpl implements BookingService {
     public List<BookingResponse> getAllBookings() {
         try {
             return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "id"))
-                    .stream().map(Utils::mapBookingEntityToBookingResponse).toList();
+                    .stream().map(Mapper::mapBookingEntityToBookingResponse).toList();
         } catch (Exception exception) {
             throw new RuntimeException(exception.getMessage());
         }

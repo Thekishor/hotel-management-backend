@@ -1,4 +1,4 @@
-package com.hotel_management.utils;
+package com.hotel_management.entity;
 
 import com.hotel_management.dto.request.BookingRequest;
 import com.hotel_management.dto.request.RoomRequest;
@@ -6,44 +6,29 @@ import com.hotel_management.dto.request.UserRequest;
 import com.hotel_management.dto.response.BookingResponse;
 import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.dto.response.UserResponse;
-import com.hotel_management.entity.Booking;
-import com.hotel_management.entity.Room;
-import com.hotel_management.entity.User;
 
-import java.security.SecureRandom;
+public class Mapper {
 
-public class Utils {
-
-    private static final String ALPHANUMERIC_STRING =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-    private static final SecureRandom secureRandom = new SecureRandom();
-
-    public static String generateRandomConfirmationCode(int length) {
-        StringBuilder stringBuilder = new StringBuilder();
-        for (int i = 0; i < length; i++) {
-            int randomIndex = secureRandom.nextInt(ALPHANUMERIC_STRING.length());
-            char randomChar = ALPHANUMERIC_STRING.charAt(randomIndex);
-            stringBuilder.append(randomChar);
-        }
-        return stringBuilder.toString();
+    private Mapper() {
     }
 
     public static User mapUserRequestToUserEntity(UserRequest request) {
         return User.builder()
-                .name(request.getName())
+                .firstName(request.getFirstName())
+                .lastName(request.getLastName())
                 .email(request.getEmail())
                 .password(request.getPassword())
-                .phone(request.getPhone())
+                .phoneNumber(request.getPhoneNumber())
                 .build();
     }
 
     public static UserResponse mapUserEntityToUserResponse(User user) {
         return UserResponse.builder()
                 .id(user.getId())
-                .name(user.getName())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
                 .email(user.getEmail())
-                .phone(user.getPhone())
+                .phoneNumber(user.getPhoneNumber())
                 .role(user.getRole())
                 .build();
     }
@@ -51,7 +36,7 @@ public class Utils {
     public static UserResponse mapUserEntityToUserResponsePlusUserBookingAndRoom(User user) {
         UserResponse userResponse = UserResponse.builder()
                 .id(user.getId())
-                .name(user.getName())
+                .name(user.getUsername())
                 .email(user.getEmail())
                 .phone(user.getPhone())
                 .role(user.getRole())
@@ -79,7 +64,7 @@ public class Utils {
                 .build();
 
         if (mapUser) {
-            bookingResponse.setUserResponse(Utils.mapUserEntityToUserResponse(booking.getUser()));
+            bookingResponse.setUserResponse(Mapper.mapUserEntityToUserResponse(booking.getUser()));
         }
 
         if (booking.getRoom() != null) {
@@ -123,7 +108,7 @@ public class Utils {
                 .build();
 
         if (room.getBookings() != null) {
-            roomResponse.setBookingResponses(room.getBookings().stream().map(Utils::mapBookingEntityToBookingResponse).toList());
+            roomResponse.setBookingResponses(room.getBookings().stream().map(Mapper::mapBookingEntityToBookingResponse).toList());
         }
         return roomResponse;
     }

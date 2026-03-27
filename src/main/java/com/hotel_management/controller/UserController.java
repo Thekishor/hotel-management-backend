@@ -6,20 +6,18 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/users")
+@RequestMapping("/api/v1/users")
 public class UserController {
 
     private final UserService userService;
 
-    @GetMapping("/getAll")
+    @GetMapping("/getAllUser")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UserResponse>> getAllUsers() {
         List<UserResponse> users = userService.getAllUsers();
@@ -27,28 +25,30 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable("userId") Long userId) {
+    public ResponseEntity<UserResponse> getUserById(@PathVariable("userId") UUID userId) {
         UserResponse userResponse = userService.getUserById(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
 
     @DeleteMapping("/{userId}")
-    public ResponseEntity<?> deleteUser(@PathVariable("userId") Long userId) {
-        userService.deleteUser(userId);
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User Deleted Successfully");
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteUser(@PathVariable("userId") UUID userId) {
+        boolean isDeleted = userService.deleteUser(userId);
+        if (isDeleted) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("User Deleted Successfully");
+        } else {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unable to delete user");
+        }
     }
 
     @GetMapping("/get-logged-in-profile-info")
     public ResponseEntity<UserResponse> getLoggedInProfileInfo() {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-        final String email = authentication.getName();
-        UserResponse userResponse = userService.getUserInfo(email);
+        UserResponse userResponse = userService.getLoggedInUser();
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
 
     @GetMapping("/get-user-booking/{userId}")
-    public ResponseEntity<UserResponse> getUserBooking(@PathVariable("userId") Long userId) {
+    public ResponseEntity<UserResponse> getUserBooking(@PathVariable("userId") UUID userId) {
         UserResponse userResponse = userService.getUserBookingHistory(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }

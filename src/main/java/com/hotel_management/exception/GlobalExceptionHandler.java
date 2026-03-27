@@ -1,55 +1,107 @@
 package com.hotel_management.exception;
 
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, String>> handleGeneric(Exception ex) {
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Something went wrong"));
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleException(BusinessException exception) {
+
+        final ErrorResponse errorResponse = ErrorResponse.builder()
+                .code(exception.getErrorCode().getCode())
+                .message(exception.getMessage())
+                .build();
+
+        log.info("Business exception: {}", exception.getMessage());
+        log.debug(exception.getMessage(), exception);
+
+        return ResponseEntity.status(exception.getErrorCode()
+                        .getStatus() != null ? exception.getErrorCode().getStatus() : HttpStatus.BAD_REQUEST)
+                .body(errorResponse);
     }
 
-    @ExceptionHandler(UserAlreadyFoundException.class)
-    public ResponseEntity<Map<String, String>> handleUserAlreadyFound(UserAlreadyFoundException ex) {
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(Map.of("error", ex.getMessage()));
-    }
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentialsException(BadCredentialsException exception) {
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String, String>> handleUserAlreadyFound(RuntimeException ex) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("error", ex.getMessage()));
+        log.debug(exception.getMessage(), exception);
+        final ErrorResponse errorResponse = ErrorResponse.builder()
+                .code(ErrorCode.BAD_CREDENTIALS.getCode())
+                .message(ErrorCode.BAD_CREDENTIALS.getDefaultMessage())
+                .build();
+
+        return ResponseEntity.status(ErrorCode.BAD_CREDENTIALS.getStatus())
+                .body(errorResponse);
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<String> handleUserNotFoundException(UsernameNotFoundException exception) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(exception.getMessage());
+    public ResponseEntity<ErrorResponse> handleUsernameNotFoundException(UsernameNotFoundException exception) {
+
+        log.debug(exception.getMessage(), exception);
+        final ErrorResponse errorResponse = ErrorResponse.builder()
+                .code(ErrorCode.USERNAME_NOT_FOUND.getCode())
+                .message(ErrorCode.USERNAME_NOT_FOUND.getDefaultMessage())
+                .build();
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(RoomNotFoundException.class)
-    public ResponseEntity<String> handleRoomNotFoundException(RoomNotFoundException exception) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(exception.getMessage());
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleException(Exception exception) {
+
+        log.error(exception.getMessage(), exception);
+        final ErrorResponse errorResponse = ErrorResponse.builder()
+                .code(ErrorCode.INTERNAL_EXCEPTION.getCode())
+                .message(ErrorCode.INTERNAL_EXCEPTION.getDefaultMessage())
+                .build();
+
+        return ResponseEntity.status(ErrorCode.INTERNAL_EXCEPTION.getStatus())
+                .body(errorResponse);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException exception) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(exception.getMessage());
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleException(EntityNotFoundException exception) {
+
+        log.debug(exception.getMessage(), exception);
+        final ErrorResponse errorResponse = ErrorResponse.builder()
+                .code("TBD")
+                .message(exception.getMessage())
+                .build();
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+        final List<ErrorResponse.ValidationError> errors = new ArrayList<>();
+        exception.getBindingResult()
+                .getAllErrors().forEach(error -> {
+                    final String fieldName = ((FieldError) error).getField();
+                    final String errorCode = error.getDefaultMessage();
+                    errors.add(ErrorResponse.ValidationError.builder()
+                            .field(fieldName)
+                            .code(errorCode)
+                            .message(errorCode)
+                            .build());
+                });
+
+        final ErrorResponse errorResponse = ErrorResponse.builder()
+                .validationErrors(errors)
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(errorResponse);
     }
 }

@@ -1,11 +1,13 @@
 package com.hotel_management.service;
 
 import com.hotel_management.dto.request.AuthRequest;
+import com.hotel_management.dto.request.RefreshRequest;
 import com.hotel_management.dto.request.UserRequest;
 import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface UserService {
 
@@ -15,13 +17,13 @@ public interface UserService {
 
     List<UserResponse> getAllUsers();
 
-    UserResponse getUserBookingHistory(Long userId);
+    UserResponse getUserBookingHistory(UUID userId);
 
-    void deleteUser(Long userId);
+    boolean deleteUser(UUID userId);
 
-    UserResponse getUserById(Long userId);
+    UserResponse getUserById(UUID userId);
 
-    UserResponse getUserInfo(String email);
+    UserResponse getLoggedInUser();
 
-    String getUserRole(String email);
+    AuthResponse refreshToken(RefreshRequest refreshRequest);
 }
