@@ -15,6 +15,7 @@ target/
 
 # Application properties with sensitive data
 src/main/resources/application.yaml
+src/main/resources/application-prod.yml
 
 ### IntelliJ IDEA ###
 .idea

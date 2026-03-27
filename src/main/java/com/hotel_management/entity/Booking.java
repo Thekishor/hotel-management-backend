@@ -1,7 +1,10 @@
 package com.hotel_management.entity;
 
+import com.hotel_management.auditing.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
+
 import java.time.LocalDate;
 
 @Entity
@@ -10,23 +13,29 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Getter
 @Setter
-@Builder
-public class Booking {
+@SuperBuilder
+public class Booking extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "check_in_date", nullable = false)
     private LocalDate checkInDate;
 
+    @Column(name = "check_out_date", nullable = false)
     private LocalDate checkOutDate;
 
+    @Column(name = "number_of_adults")
     private int numberOfAdults;
 
+    @Column(name = "number_of_children")
     private int numberOfChildren;
 
+    @Column(name = "total_number_of_guest")
     private int totalNumberOfGuest;
 
+    @Column(name = "booking_confirmation_code")
     private String bookingConfirmationCode;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -39,20 +48,7 @@ public class Booking {
 
     @PrePersist
     @PreUpdate
-    public void calculateNumberOfGuest(){
+    public void calculateNumberOfGuest() {
         this.totalNumberOfGuest = this.numberOfAdults + this.numberOfChildren;
-    }
-
-    @Override
-    public String toString() {
-        return "Booking{" +
-                "bookingConfirmationCode='" + bookingConfirmationCode + '\'' +
-                ", id=" + id +
-                ", checkInData=" + checkInDate +
-                ", checkOutData=" + checkOutDate +
-                ", numberOfAdults=" + numberOfAdults +
-                ", numberOfChildren=" + numberOfChildren +
-                ", totalNumberOfGuest=" + totalNumberOfGuest +
-                '}';
     }
 }

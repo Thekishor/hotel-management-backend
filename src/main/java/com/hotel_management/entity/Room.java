@@ -1,7 +1,9 @@
 package com.hotel_management.entity;
 
+import com.hotel_management.auditing.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -13,32 +15,24 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
-@Builder
-public class Room {
+@SuperBuilder
+public class Room extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "room_type")
     private String roomType;
 
+    @Column(name = "room_price")
     private BigDecimal price;
 
     private String imgUrl;
 
+    @Column(name = "room_description")
     private String description;
 
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Booking> bookings = new ArrayList<>();
-
-    @Override
-    public String toString() {
-        return "Room{" +
-                "id=" + id +
-                ", roomType='" + roomType + '\'' +
-                ", price=" + price +
-                ", imgUrl='" + imgUrl + '\'' +
-                ", description='" + description + '\'' +
-                '}';
-    }
 }

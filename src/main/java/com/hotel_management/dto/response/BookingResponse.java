@@ -12,20 +12,12 @@ import java.time.LocalDate;
 public class BookingResponse {
 
     private Long id;
-
     private LocalDate checkInData;
-
     private LocalDate checkOutData;
-
     private int numberOfAdults;
-
     private int numberOfChildren;
-
     private int totalNumberOfGuest;
-
     private String bookingConfirmationCode;
-
     private UserResponse userResponse;
-
     private RoomResponse roomResponse;
 }

@@ -14,14 +14,9 @@ import java.util.List;
 public class RoomResponse {
 
     private Long id;
-
     private String roomType;
-
     private BigDecimal price;
-
     private String imgUrl;
-
     private String description;
-
     private List<BookingResponse> bookingResponses = new ArrayList<>();
 }
