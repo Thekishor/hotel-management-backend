@@ -1,6 +1,7 @@
 package com.hotel_management.service;
 
 import com.hotel_management.dto.request.AuthRequest;
+import com.hotel_management.dto.request.ProfileUpdateRequest;
 import com.hotel_management.dto.request.RefreshRequest;
 import com.hotel_management.dto.request.UserRequest;
 import com.hotel_management.dto.response.AuthResponse;
@@ -128,6 +129,15 @@ public class UserServiceImpl implements UserService {
                 .refreshToken(refreshRequest.getRefreshToken())
                 .tokenType(TOKEN_TYPE)
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public void updateProfileInfo(ProfileUpdateRequest request, UUID userId) {
+        final User user = this.userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        Mapper.mergeUserInfo(user, request);
+        userRepository.save(user);
     }
 
     private void checkUserEmail(String email) {

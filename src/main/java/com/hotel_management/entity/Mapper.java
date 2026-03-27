@@ -1,6 +1,7 @@
 package com.hotel_management.entity;
 
 import com.hotel_management.dto.request.BookingRequest;
+import com.hotel_management.dto.request.ProfileUpdateRequest;
 import com.hotel_management.dto.request.RoomRequest;
 import com.hotel_management.dto.request.UserRequest;
 import com.hotel_management.dto.response.BookingResponse;
@@ -10,6 +11,18 @@ import com.hotel_management.dto.response.UserResponse;
 public class Mapper {
 
     private Mapper() {
+    }
+
+    public static void mergeUserInfo(final User user, final ProfileUpdateRequest request) {
+        if (request.getFirstName() != null && !user.getFirstName().equals(request.getFirstName())) {
+            user.setFirstName(request.getFirstName());
+        }
+        if (request.getLastName() != null && !user.getLastName().equals(request.getLastName())) {
+            user.setLastName(request.getLastName());
+        }
+        if (request.getPhoneNumber() != null && !user.getPhoneNumber().equals(request.getPhoneNumber())) {
+            user.setPhoneNumber(request.getPhoneNumber());
+        }
     }
 
     public static User mapUserRequestToUserEntity(UserRequest request) {
