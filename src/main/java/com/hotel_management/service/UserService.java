@@ -1,9 +1,6 @@
 package com.hotel_management.service;
 
-import com.hotel_management.dto.request.AuthRequest;
-import com.hotel_management.dto.request.ProfileUpdateRequest;
-import com.hotel_management.dto.request.RefreshRequest;
-import com.hotel_management.dto.request.UserRequest;
+import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
 
@@ -29,4 +26,6 @@ public interface UserService {
     AuthResponse refreshToken(RefreshRequest refreshRequest);
 
     void updateProfileInfo(ProfileUpdateRequest request, UUID userId);
+
+    void changePassword(ChangedPasswordRequest request);
 }

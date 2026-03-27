@@ -1,12 +1,15 @@
 package com.hotel_management.controller;
 
+import com.hotel_management.dto.request.ChangedPasswordRequest;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -28,6 +31,15 @@ public class UserController {
     public ResponseEntity<UserResponse> getUserById(@PathVariable("userId") UUID userId) {
         UserResponse userResponse = userService.getUserById(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
+    }
+
+    @PostMapping("/changePassword")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(
+            @Valid
+            @RequestBody final ChangedPasswordRequest request
+    ) {
+        userService.changePassword(request);
     }
 
     @DeleteMapping("/{userId}")

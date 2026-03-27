@@ -49,9 +49,10 @@ public class Mapper {
     public static UserResponse mapUserEntityToUserResponsePlusUserBookingAndRoom(User user) {
         UserResponse userResponse = UserResponse.builder()
                 .id(user.getId())
-                .name(user.getUsername())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
                 .email(user.getEmail())
-                .phone(user.getPhone())
+                .phoneNumber(user.getPhoneNumber())
                 .role(user.getRole())
                 .build();
 

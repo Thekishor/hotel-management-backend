@@ -1,9 +1,6 @@
 package com.hotel_management.service;
 
-import com.hotel_management.dto.request.AuthRequest;
-import com.hotel_management.dto.request.ProfileUpdateRequest;
-import com.hotel_management.dto.request.RefreshRequest;
-import com.hotel_management.dto.request.UserRequest;
+import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.entity.User;
@@ -113,9 +110,8 @@ public class UserServiceImpl implements UserService {
     public UserResponse getLoggedInUser() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
-        CustomUserDetails customUserDetails =
-                (CustomUserDetails) authentication.getPrincipal();
-        User user = userRepository.findByEmail(customUserDetails.getUsername())
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
         return Mapper.mapUserEntityToUserResponse(user);
     }
@@ -137,6 +133,27 @@ public class UserServiceImpl implements UserService {
         final User user = this.userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
         Mapper.mergeUserInfo(user, request);
+        userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(ChangedPasswordRequest request) {
+        UserResponse userResponse = getLoggedInUser();
+        if (!request.getNewPassword().equals(request.getConfirmNewPassword())) {
+            throw new BusinessException(ErrorCode.CHANGE_PASSWORD_MISMATCH);
+        }
+
+        final User user = userRepository.findById(userResponse.getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        if (!this.passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new BusinessException(ErrorCode.INVALID_CURRENT_PASSWORD);
+        }
+
+        if (request.getNewPassword().equals(request.getCurrentPassword())) {
+            throw new BusinessException(ErrorCode.PASSWORD_MISMATCH);
+        }
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
     }
 
