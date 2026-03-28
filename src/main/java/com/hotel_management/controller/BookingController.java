@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/bookings")
@@ -23,7 +24,7 @@ public class BookingController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
     public ResponseEntity<String> saveBookings(
             @PathVariable("roomId") Long roomId,
-            @PathVariable("userId") Long userId,
+            @PathVariable("userId") UUID userId,
             @Valid @RequestBody BookingRequest request
     ) {
         String confirmationCode = bookingService.saveBooking(roomId, userId, request);
@@ -45,9 +46,13 @@ public class BookingController {
 
     @DeleteMapping("/cancel/{bookingId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> deleteBooking(@PathVariable("bookingId") Long bookingId) {
-        bookingService.cancelBooking(bookingId);
-        return ResponseEntity.status(HttpStatus.OK).body("Booking canceled successfully");
+    public ResponseEntity<?> deleteBooking(@PathVariable("bookingId") UUID bookingId) {
+        boolean isCanceled = bookingService.cancelBooking(bookingId);
+        if (isCanceled) {
+            return ResponseEntity.status(HttpStatus.OK).body("Booking canceled successfully");
+        } else {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unable to cancel booking information");
+        }
     }
 
 }

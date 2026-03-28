@@ -1,5 +1,7 @@
 package com.hotel_management.service;
 
+import com.hotel_management.exception.BusinessException;
+import com.hotel_management.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -28,7 +30,7 @@ public class FileServiceImpl implements FileService {
     public String uploadFile(MultipartFile file) {
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || !originalFilename.contains(".")) {
-            throw new RuntimeException("Invalid file: extension is missing.");
+            throw new BusinessException(ErrorCode.INVALID_FILE);
         }
         String fileNameExtension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
         String key = UUID.randomUUID().toString() + "." + fileNameExtension;
@@ -37,7 +39,6 @@ public class FileServiceImpl implements FileService {
                     .builder()
                     .bucket(bucketName)
                     .key(key)
-                    //.acl("public-read")
                     .contentType(file.getContentType())
                     .build();
             PutObjectResponse response =

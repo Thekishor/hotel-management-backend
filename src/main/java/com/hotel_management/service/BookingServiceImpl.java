@@ -5,17 +5,21 @@ import com.hotel_management.dto.response.BookingResponse;
 import com.hotel_management.entity.Booking;
 import com.hotel_management.entity.Room;
 import com.hotel_management.entity.User;
+import com.hotel_management.exception.BusinessException;
+import com.hotel_management.exception.ErrorCode;
 import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.repository.UserRepository;
-import com.hotel_management.entity.Mapper;
+import com.hotel_management.mapper.Mapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,20 +35,21 @@ public class BookingServiceImpl implements BookingService {
     private final String alphanumeric;
 
     @Override
-    public String saveBooking(Long roomId, Long userId, BookingRequest request) {
+    @Transactional
+    public String saveBooking(Long roomId, UUID userId, BookingRequest request) {
         try {
             if (request.getCheckOutDate().isBefore(request.getCheckInDate())) {
-                throw new IllegalArgumentException("Check in date must come after check out date");
+                throw new BusinessException(ErrorCode.MISMATCH_DATE);
             }
             Room room = roomRepository.findById(roomId).orElseThrow(() ->
-                    new RoomNotFoundException("Room not found"));
+                    new BusinessException(ErrorCode.ROOM_NOT_FOUND));
             User user = userRepository.findById(userId).orElseThrow(() ->
-                    new UserNotFoundException("User not found"));
+                    new BusinessException(ErrorCode.USER_NOT_FOUND));
 
             List<Booking> existingBookings = room.getBookings();
 
             if (!roomIsAvailable(request, existingBookings)) {
-                throw new Exception("Room not available for selected date range");
+                throw new BusinessException(ErrorCode.ROOM_NOT_AVAILABLE);
             }
 
             Booking booking = Mapper.mapBookingRequestToBooking(request);
@@ -71,33 +76,22 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse findBookingByConfirmationCode(String confirmationCode) {
-        try {
-            Booking booking = bookingRepository.findByBookingConfirmationCode(confirmationCode)
-                    .orElseThrow(() -> new RuntimeException("Booking not found"));
-            return Mapper.mapBookingEntityToBookingResponsePlusBookedRoom(booking, true);
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
-        }
+        Booking booking = bookingRepository.findByBookingConfirmationCode(confirmationCode)
+                .orElseThrow(() -> new BusinessException(ErrorCode.BOOKING_NOT_FOUND));
+        return Mapper.mapBookingEntityToBookingResponsePlusBookedRoom(booking, true);
     }
 
     @Override
     public List<BookingResponse> getAllBookings() {
-        try {
-            return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "id"))
-                    .stream().map(Mapper::mapBookingEntityToBookingResponse).toList();
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
-        }
+        return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "id"))
+                .stream().map(Mapper::mapBookingEntityToBookingResponse).toList();
     }
 
     @Override
-    public void cancelBooking(Long bookingId) {
-        try {
-            bookingRepository.delete(bookingRepository.findById(bookingId)
-                    .orElseThrow(() -> new RuntimeException("Booking not found")));
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
-        }
+    public boolean cancelBooking(UUID bookingId) {
+        bookingRepository.delete(bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.BOOKING_NOT_FOUND)));
+        return true;
     }
 
     private boolean roomIsAvailable(BookingRequest bookingRequest, List<Booking> existingBookings) {

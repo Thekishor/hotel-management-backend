@@ -17,7 +17,13 @@ public enum ErrorCode {
     INVALID_CURRENT_PASSWORD("INVALID_CURRENT_PASSWORD", "Current password is invalid", HttpStatus.BAD_REQUEST),
     PASSWORD_MISMATCH("PASSWORD_MISMATCH", "The new password must be different from the current password", HttpStatus.CONFLICT),
     INVALID_TOKEN("INVALID_TOKEN", "Invalid token type", HttpStatus.BAD_REQUEST),
-    INVALID_REFRESH_TOKEN("INVALID_REFRESH_TOKEN", "Refresh token expired", HttpStatus.BAD_REQUEST);
+    INVALID_REFRESH_TOKEN("INVALID_REFRESH_TOKEN", "Refresh token expired", HttpStatus.BAD_REQUEST),
+    BOOKING_NOT_FOUND("BOOKING_NOT_FOUND", "Booking not found", HttpStatus.NOT_FOUND),
+    ROOM_NOT_FOUND("ROOM_NOT_FOUND", "Room not found", HttpStatus.NOT_FOUND),
+    MISMATCH_DATE("MISMATCH_DATE", "Check in date must come after check out date", HttpStatus.BAD_REQUEST),
+    ROOM_NOT_AVAILABLE("ROOM_NOT_AVAILABLE", "Room not available for selected date range", HttpStatus.NOT_FOUND),
+    INVALID_FILE("INVALID_FILE", "Invalid file: extension is missing", HttpStatus.BAD_REQUEST),
+    ACTIVATION_TOKEN("ACTIVATION_TOKEN", "Activation token should not be null or empty", HttpStatus.BAD_REQUEST);
 
     private final String code;
     private final String defaultMessage;

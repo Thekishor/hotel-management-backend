@@ -33,6 +33,18 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
 
+    @GetMapping("/isEmailVerified")
+    public ResponseEntity<List<UserResponse>> getEmailVerifiedUser() {
+        List<UserResponse> emailVerified = userService.isEmailVerified();
+        return new ResponseEntity<>(emailVerified, HttpStatus.OK);
+    }
+
+    @GetMapping("/isAccountActive/{email}")
+    public ResponseEntity<?> accountActive(@PathVariable("email") String email) {
+        boolean isActivated = userService.isAccountActive(email);
+        return isActivated ? ResponseEntity.ok(true) : ResponseEntity.ok(false);
+    }
+
     @PostMapping("/changePassword")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(

@@ -10,10 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,6 +23,17 @@ public class AuthController {
     public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody UserRequest request) {
         UserResponse userResponse = userService.registerUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
+    }
+
+    @GetMapping("/activate")
+    public ResponseEntity<String> activateProfile(@RequestParam("token") String token) {
+        boolean isActivated = userService.activatedProfile(token);
+        if (isActivated) {
+            return ResponseEntity.ok("Profile activated successfully");
+        } else {
+            return ResponseEntity.status(HttpStatus.GONE)
+                    .body("Email verification link expired. Please sign up again");
+        }
     }
 
     @PostMapping("/login")

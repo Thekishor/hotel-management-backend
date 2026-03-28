@@ -28,4 +28,10 @@ public interface UserService {
     void updateProfileInfo(ProfileUpdateRequest request, UUID userId);
 
     void changePassword(ChangedPasswordRequest request);
+
+    boolean activatedProfile(String token);
+
+    boolean isAccountActive(String email);
+
+    List<UserResponse> isEmailVerified();
 }

@@ -1,4 +1,4 @@
-package com.hotel_management.entity;
+package com.hotel_management.mapper;
 
 import com.hotel_management.dto.request.BookingRequest;
 import com.hotel_management.dto.request.ProfileUpdateRequest;
@@ -7,6 +7,9 @@ import com.hotel_management.dto.request.UserRequest;
 import com.hotel_management.dto.response.BookingResponse;
 import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.dto.response.UserResponse;
+import com.hotel_management.entity.Booking;
+import com.hotel_management.entity.Room;
+import com.hotel_management.entity.User;
 
 public class Mapper {
 

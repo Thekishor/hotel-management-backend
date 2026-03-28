@@ -1,0 +1,62 @@
+package com.hotel_management.service;
+
+import com.hotel_management.constant.EmailTemplates;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class EmailService {
+
+    @Value("${app.security.user.email}")
+    private String email;
+
+    private final JavaMailSender mailSender;
+    private final SpringTemplateEngine templateEngine;
+
+    @Async
+    public void sendUserVerificationEmail(
+            String toEmail,
+            String firstName,
+            String verificationLink
+    ) throws MessagingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message);
+
+        final String template = EmailTemplates.VERIFICATION_EVENT.getTemplate();
+        final String subject = EmailTemplates.VERIFICATION_EVENT.getSubject();
+
+        Map<String, Object> variable = new HashMap<>();
+        variable.put("firstName", firstName);
+        variable.put("verificationLink", verificationLink);
+
+        Context context = new Context();
+        context.setVariables(variable);
+
+        try {
+            String htmlTemplate = templateEngine.process(template, context);
+            helper.setTo(toEmail);
+            helper.setSubject(subject);
+            helper.setFrom(email);
+            helper.setText(htmlTemplate, true);
+            mailSender.send(message);
+        } catch (MessagingException exception) {
+            log.warn("WARNING- Can not send email during verification user register processing to:  {}", toEmail);
+        } catch (Exception exception) {
+            log.error("Error Occurs During Mail Sending verification user register: {}", exception.getMessage(), exception);
+        }
+    }
+}

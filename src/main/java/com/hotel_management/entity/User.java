@@ -39,7 +39,13 @@ public class User extends BaseEntity {
     private String phoneNumber;
 
     @Column(name = "user_role")
-    private String role;
+    private List<String> role;
+
+    @Column(name = "is_active")
+    private Boolean isActive;
+
+    @Column(name = "email_verified")
+    private Boolean emailVerified;
 
     @OneToMany(
             mappedBy = "user",
@@ -51,7 +57,13 @@ public class User extends BaseEntity {
     @PrePersist
     public void updateUser() {
         if (this.role == null) {
-            this.role = "ROLE_USER";
+            this.role = List.of("USER");
+        }
+        if (this.isActive == null) {
+            this.isActive = false;
+        }
+        if (this.emailVerified == null) {
+            this.emailVerified = false;
         }
     }
 

@@ -5,7 +5,7 @@ import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.entity.Room;
 import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
-import com.hotel_management.entity.Mapper;
+import com.hotel_management.mapper.Mapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -21,9 +21,7 @@ import java.util.List;
 public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository roomRepository;
-
     private final BookingRepository bookingRepository;
-
     private final FileService fileService;
 
     @Override
@@ -46,12 +44,9 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public List<RoomResponse> getAllRooms() {
-        try {
-            return roomRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
-                    .map(Mapper::mapRoomEntityToRoomResponse).toList();
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
-        }
+        return roomRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
+                .map(Mapper::mapRoomEntityToRoomResponse).toList();
+
     }
 
     @Override

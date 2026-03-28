@@ -1,8 +1,8 @@
 package com.hotel_management.dto.response;
 
 import lombok.*;
-
 import java.time.LocalDate;
+import java.util.UUID;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @Builder
 public class BookingResponse {
 
-    private Long id;
+    private UUID id;
     private LocalDate checkInData;
     private LocalDate checkOutData;
     private int numberOfAdults;
