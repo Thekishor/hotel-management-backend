@@ -5,14 +5,22 @@
 - Spring jpa auditing and email verified by user
 
 # Modules
-- Backend: Java 21, Spring Boot, Spring Security
+- Backend: Java 21, Spring Boot, Spring Security, JWT
 - Security: JWT, Refresh Token, Role-Based Access Control
-- Email: JavaMail (Brevo SMTP)
-- Database: Postgres
+- Email: JavaMail (Brevo SMTP), thymeleaf
+- Database: Postgresql
 - Build Tool: Maven
  ```json
-    // User Login: POST
+    // User Registration: POST http://localhost:4040/api/v1/users/auth/register
+  {
+    "firstName": "Kishor",
+    "lastName": "Pandey",
+    "email": "kishorpandey981@gmail.com",
+    "password": "Kishor@2233#",
+    "phoneNumber": "9865434567"
+  } 
+    // User Login: POST http://localhost:4040/api/v1/users/auth/login
   {
     "username": "kishorpandey981@gmail.com",
-    "password": "kishor@@##4426"
+    "password": "Kishor@2233#"
   }
