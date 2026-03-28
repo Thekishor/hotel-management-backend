@@ -16,10 +16,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 @Service
@@ -31,20 +28,21 @@ public class JwtService {
     private static final String ROLE = "roles";
     private static final String USER_ID = "userId";
 
-    @Value("${app.security.jwt.access-token-expiration}")
+    @Value("${app.security.jwt.access-token.expiration}")
     private long accessTokenExpirationTime;
 
-    @Value("${app.security.jwt.refresh-token-expiration}")
+    @Value("${app.security.jwt.refresh-token.expiration}")
     private long refreshTokenExpirationTime;
 
     @Value("${app.security.jwt.secret.key}")
     private String secret;
 
     private final CustomUserDetailsService userDetailsService;
-    private final CustomUserDetails customUserDetails;
 
     public String generateAccessToken(final String username) {
         final Map<String, Object> claims = new HashMap<>();
+        CustomUserDetails customUserDetails =
+                (CustomUserDetails) userDetailsService.loadUserByUsername(username);
         List<String> roles = customUserDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         claims.put(USER_ID, customUserDetails.getUserId());
         claims.put(ROLE, roles);

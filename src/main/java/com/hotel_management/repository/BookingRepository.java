@@ -15,5 +15,5 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     Optional<Booking> findByBookingConfirmationCode(String confirmationCode);
 
-    List<Booking> findByUserId(Long userId);
+    List<Booking> findByUserId(UUID userId);
 }

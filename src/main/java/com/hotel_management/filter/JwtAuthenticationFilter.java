@@ -22,7 +22,6 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtUtil;
-
     private final CustomUserDetailsService customUserDetailsService;
 
     @Override

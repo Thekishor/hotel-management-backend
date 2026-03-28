@@ -13,21 +13,21 @@ public class CustomUserDetails implements UserDetails {
 
     final String email;
     final String password;
-    final String role;
-
+    final List<String> roles;
     @Getter
     final UUID userId;
 
-    public CustomUserDetails(String email, String password, String role, UUID userId){
+    public CustomUserDetails(String email, String password, List<String> role, UUID userId) {
         this.email = email;
         this.password = password;
-        this.role = role;
+        this.roles = role;
         this.userId = userId;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role));
+        return roles.stream().map(SimpleGrantedAuthority::new)
+                .toList();
     }
 
     @Override

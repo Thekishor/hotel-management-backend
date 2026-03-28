@@ -12,7 +12,7 @@ import java.util.UUID;
 
 public class ApplicationAuditAware implements AuditorAware<UUID> {
 
-    @Value("${system.id}")
+    @Value("${app.security.system.id}")
     private UUID systemId;
 
     @Override

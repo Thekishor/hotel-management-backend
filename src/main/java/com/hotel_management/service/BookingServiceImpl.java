@@ -7,10 +7,10 @@ import com.hotel_management.entity.Room;
 import com.hotel_management.entity.User;
 import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
+import com.hotel_management.mapper.BookingMapper;
 import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.repository.UserRepository;
-import com.hotel_management.mapper.Mapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
@@ -31,8 +31,8 @@ public class BookingServiceImpl implements BookingService {
     private final UserRepository userRepository;
     private static final SecureRandom secureRandom = new SecureRandom();
 
-    @Value("${alphanumeric.string}")
-    private final String alphanumeric;
+    @Value("${app.security.alphanumeric.string}")
+    private String alphanumeric;
 
     @Override
     @Transactional
@@ -52,10 +52,10 @@ public class BookingServiceImpl implements BookingService {
                 throw new BusinessException(ErrorCode.ROOM_NOT_AVAILABLE);
             }
 
-            Booking booking = Mapper.mapBookingRequestToBooking(request);
+            Booking booking = BookingMapper.mapBookingRequestToBooking(request);
             booking.setRoom(room);
             booking.setUser(user);
-            final String confirmationCode = generateRandomConfirmationCode(14);
+            final String confirmationCode = generateRandomConfirmationCode(16);
             booking.setBookingConfirmationCode(confirmationCode);
             bookingRepository.save(booking);
             return confirmationCode;
@@ -78,13 +78,13 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponse findBookingByConfirmationCode(String confirmationCode) {
         Booking booking = bookingRepository.findByBookingConfirmationCode(confirmationCode)
                 .orElseThrow(() -> new BusinessException(ErrorCode.BOOKING_NOT_FOUND));
-        return Mapper.mapBookingEntityToBookingResponsePlusBookedRoom(booking, true);
+        return BookingMapper.mapBookingEntityToBookingResponsePlusBookedRoom(booking, true);
     }
 
     @Override
     public List<BookingResponse> getAllBookings() {
         return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "id"))
-                .stream().map(Mapper::mapBookingEntityToBookingResponse).toList();
+                .stream().map(BookingMapper::mapBookingEntityToBookingResponse).toList();
     }
 
     @Override

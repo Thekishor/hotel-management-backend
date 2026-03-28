@@ -7,11 +7,12 @@ import com.hotel_management.entity.User;
 import com.hotel_management.entity.VerificationToken;
 import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
+import com.hotel_management.mapper.UserMapper;
 import com.hotel_management.repository.UserRepository;
 import com.hotel_management.repository.VerificationTokenRepository;
 import com.hotel_management.security.CustomUserDetails;
 import com.hotel_management.security.CustomUserDetailsService;
-import com.hotel_management.mapper.Mapper;
+import com.hotel_management.mapper.RoomMapper;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,12 +53,12 @@ public class UserServiceImpl implements UserService {
         checkUserEmail(request.getEmail());
         checkUserPhoneNumber(request.getPhoneNumber());
 
-        User user = Mapper.mapUserRequestToUserEntity(request);
+        User user = UserMapper.mapUserRequestToUserEntity(request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         User savedUser = userRepository.save(user);
         log.info("User registered successfully {}", savedUser);
         saveVerificationToken(savedUser);
-        return Mapper.mapUserEntityToUserResponse(savedUser);
+        return UserMapper.mapUserEntityToUserResponse(savedUser);
     }
 
     private void saveVerificationToken(User savedUser) {
@@ -115,14 +116,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<UserResponse> getAllUsers() {
         List<User> users = userRepository.findAll();
-        return users.stream().map(Mapper::mapUserEntityToUserResponse).toList();
+        return users.stream().map(UserMapper::mapUserEntityToUserResponse).toList();
     }
 
     @Override
     public UserResponse getUserBookingHistory(UUID userId) {
         User user = userRepository.findById(userId).orElseThrow(() ->
                 new BusinessException(ErrorCode.USER_NOT_FOUND));
-        return Mapper
+        return UserMapper
                 .mapUserEntityToUserResponsePlusUserBookingAndRoom(user);
     }
 
@@ -139,7 +140,7 @@ public class UserServiceImpl implements UserService {
     public UserResponse getUserById(UUID userId) {
         User user = userRepository.findById(userId).orElseThrow(() ->
                 new BusinessException(ErrorCode.USER_NOT_FOUND));
-        return Mapper.mapUserEntityToUserResponse(user);
+        return UserMapper.mapUserEntityToUserResponse(user);
     }
 
     @Override
@@ -149,7 +150,7 @@ public class UserServiceImpl implements UserService {
         String email = authentication.getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-        return Mapper.mapUserEntityToUserResponse(user);
+        return UserMapper.mapUserEntityToUserResponse(user);
     }
 
     @Override
@@ -168,7 +169,7 @@ public class UserServiceImpl implements UserService {
     public void updateProfileInfo(ProfileUpdateRequest request, UUID userId) {
         final User user = this.userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-        Mapper.mergeUserInfo(user, request);
+        UserMapper.mergeUserInfo(user, request);
         userRepository.save(user);
     }
 
@@ -227,7 +228,7 @@ public class UserServiceImpl implements UserService {
     public List<UserResponse> isEmailVerified() {
         List<User> users = userRepository.findAll().stream()
                 .filter(User::getEmailVerified).toList();
-        return users.stream().map(Mapper::mapUserEntityToUserResponse).toList();
+        return users.stream().map(UserMapper::mapUserEntityToUserResponse).toList();
     }
 
     private void checkUserEmail(String email) {

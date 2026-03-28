@@ -3,13 +3,16 @@ package com.hotel_management.service;
 import com.hotel_management.dto.request.RoomRequest;
 import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.entity.Room;
+import com.hotel_management.exception.BusinessException;
+import com.hotel_management.exception.ErrorCode;
 import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
-import com.hotel_management.mapper.Mapper;
+import com.hotel_management.mapper.RoomMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -28,12 +31,12 @@ public class RoomServiceImpl implements RoomService {
     public RoomResponse addRoom(RoomRequest request, MultipartFile file) {
         try {
             String imgUrl = fileService.uploadFile(file);
-            Room room = Mapper.mapRoomRequestToRoomEntity(request);
+            Room room = RoomMapper.mapRoomRequestToRoomEntity(request);
             room.setImgUrl(imgUrl);
             Room savedRoom = roomRepository.save(room);
-            return Mapper.mapRoomEntityToRoomResponse(savedRoom);
+            return RoomMapper.mapRoomEntityToRoomResponse(savedRoom);
         } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
+            throw new BusinessException(ErrorCode.INTERNAL_EXCEPTION);
         }
     }
 
@@ -45,23 +48,19 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public List<RoomResponse> getAllRooms() {
         return roomRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
-                .map(Mapper::mapRoomEntityToRoomResponse).toList();
-
+                .map(RoomMapper::mapRoomEntityToRoomResponse).toList();
     }
 
     @Override
+    @Transactional
     public void deleteRoom(Long roomId) {
-        try {
-            Room room = roomRepository.findById(roomId).orElseThrow(() ->
-                    new RoomNotFoundException("Room not found"));
-            boolean isFileDeleted = fileService.deleteFile(room.getImgUrl());
-            if (isFileDeleted) {
-                roomRepository.delete(room);
-            } else {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to delete the image");
-            }
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
+        Room room = roomRepository.findById(roomId).orElseThrow(() ->
+                new BusinessException(ErrorCode.ROOM_NOT_FOUND));
+        boolean isFileDeleted = fileService.deleteFile(room.getImgUrl());
+        if (isFileDeleted) {
+            roomRepository.delete(room);
+        } else {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to delete the image");
         }
     }
 
@@ -73,47 +72,35 @@ public class RoomServiceImpl implements RoomService {
                 imgUrl = fileService.uploadFile(file);
             }
             Room room = roomRepository.findById(roomId).orElseThrow(() ->
-                    new RoomNotFoundException("Room not found"));
+                    new BusinessException(ErrorCode.ROOM_NOT_FOUND));
             if (request.getRoomType() != null) room.setRoomType(request.getRoomType());
             if (request.getPrice() != null) room.setPrice(request.getPrice());
             if (request.getDescription() != null) room.setDescription(request.getDescription());
             if (imgUrl != null) room.setImgUrl(imgUrl);
 
             Room updatedRoom = roomRepository.save(room);
-            return Mapper.mapRoomEntityToRoomResponse(updatedRoom);
+            return RoomMapper.mapRoomEntityToRoomResponse(updatedRoom);
         } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
+            throw new BusinessException(ErrorCode.INTERNAL_EXCEPTION);
         }
     }
 
     @Override
     public RoomResponse getRoomById(Long roomId) {
-        try {
-            Room room = roomRepository.findById(roomId).orElseThrow(() ->
-                    new RoomNotFoundException("Room not found"));
-            return Mapper.mapRoomEntityToRoomResponse(room);
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
-        }
+        Room room = roomRepository.findById(roomId).orElseThrow(() ->
+                new BusinessException(ErrorCode.ROOM_NOT_FOUND));
+        return RoomMapper.mapRoomEntityToRoomResponse(room);
     }
 
     @Override
     public List<RoomResponse> getAvailableRoomsByDateAndType(LocalDate checkInDate, LocalDate checkOutDate, String roomType) {
-        try {
-            return roomRepository.findAvailableRoomsByDatesAndTypes(checkInDate, checkOutDate, roomType)
-                    .stream().map(Mapper::mapRoomEntityToRoomResponse).toList();
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
-        }
+        return roomRepository.findAvailableRoomsByDatesAndTypes(checkInDate, checkOutDate, roomType)
+                .stream().map(RoomMapper::mapRoomEntityToRoomResponse).toList();
     }
 
     @Override
     public List<RoomResponse> getAllAvailableRooms() {
-        try {
-            return roomRepository.getAllAvailableRooms()
-                    .stream().map(Mapper::mapRoomEntityToRoomResponse).toList();
-        } catch (Exception exception) {
-            throw new RuntimeException(exception.getMessage());
-        }
+        return roomRepository.getAllAvailableRooms()
+                .stream().map(RoomMapper::mapRoomEntityToRoomResponse).toList();
     }
 }

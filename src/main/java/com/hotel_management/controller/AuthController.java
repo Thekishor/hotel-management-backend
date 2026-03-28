@@ -8,21 +8,29 @@ import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.util.Map;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/users/auth")
+@Slf4j
 public class AuthController {
 
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody UserRequest request) {
+    public ResponseEntity<Map<String, Object>> registerUser(@Valid @RequestBody UserRequest request) {
         UserResponse userResponse = userService.registerUser(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
+        log.info("Current register user information: {} {}", userResponse, LocalDateTime.now());
+        return new ResponseEntity<>(Map.of(
+                "message", "Please check your email to verify your account"
+        ), HttpStatus.CREATED);
     }
 
     @GetMapping("/activate")
