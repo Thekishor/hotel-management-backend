@@ -3,6 +3,7 @@ package com.hotel_management.controller;
 import com.hotel_management.dto.request.ChangedPasswordRequest;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import java.util.UUID;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/users")
+@Tag(name = "User", description = "User API")
 public class UserController {
 
     private final UserService userService;
