@@ -7,6 +7,8 @@ import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.service.RoomService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,24 +27,31 @@ public class RoomController {
     private final RoomService roomService;
 
     @PostMapping("/add")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoomResponse> addNewRoom(
             @Valid @RequestPart("room") String roomInfo,
             @RequestPart("file") MultipartFile file
-    ) {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            RoomRequest request = mapper.readValue(roomInfo, RoomRequest.class);
-            RoomResponse roomResponse = roomService.addRoom(request, file);
-            return ResponseEntity.status(HttpStatus.CREATED).body(roomResponse);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+    ) throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        RoomRequest request = mapper.readValue(roomInfo, RoomRequest.class);
+        RoomResponse roomResponse = roomService.addRoom(request, file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(roomResponse);
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<RoomResponse>> getAllRooms() {
-        List<RoomResponse> responses = roomService.getAllRooms();
+    public ResponseEntity<List<RoomResponse>> getAllRooms(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "5") int pageSize,
+            @RequestParam(required = false, defaultValue = "id") String sortBy,
+            @RequestParam(required = false, defaultValue = "ASC") String sortDir,
+            @RequestParam(required = false) String search
+    ) {
+        Sort sort = "ASC".equalsIgnoreCase(sortDir)
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+        List<RoomResponse> responses = roomService.getAllRooms(
+                PageRequest.of(pageNo-1, pageSize, sort)
+        );
         return ResponseEntity.status(HttpStatus.OK).body(responses);
     }
 
@@ -79,6 +88,7 @@ public class RoomController {
     }
 
     @PutMapping("/update/{roomId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoomResponse> updateRoom(
             @PathVariable("roomId") Long roomId,
             @Valid @RequestPart("room") String roomInfo,
@@ -95,6 +105,7 @@ public class RoomController {
     }
 
     @DeleteMapping("/delete/{roomId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<?> deleteRoom(@PathVariable("roomId") Long roomId) {
         roomService.deleteRoom(roomId);
         return ResponseEntity.status(HttpStatus.OK).body("Room deleted successfully");

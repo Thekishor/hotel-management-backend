@@ -57,7 +57,7 @@ public class User extends BaseEntity {
     @PrePersist
     public void updateUser() {
         if (this.role == null) {
-            this.role = List.of("USER");
+            this.role = List.of("ROLE_USER");
         }
         if (this.isActive == null) {
             this.isActive = false;

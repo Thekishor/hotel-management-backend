@@ -5,6 +5,8 @@ import com.hotel_management.dto.response.BookingResponse;
 import com.hotel_management.service.BookingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,7 +23,7 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping("book-room/{roomId}/{userId}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_USER')")
     public ResponseEntity<String> saveBookings(
             @PathVariable("roomId") Long roomId,
             @PathVariable("userId") UUID userId,
@@ -32,9 +34,21 @@ public class BookingController {
     }
 
     @GetMapping("/all")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<BookingResponse>> getAllBooking() {
-        List<BookingResponse> allBookings = bookingService.getAllBookings();
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<List<BookingResponse>> getAllBooking(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "5") int pageSize,
+            @RequestParam(required = false, defaultValue = "id") String sortBy,
+            @RequestParam(required = false, defaultValue = "ASC") String sortDir,
+            @RequestParam(required = false) String search
+    ) {
+        Sort sort = "ASC".equalsIgnoreCase(sortDir)
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        List<BookingResponse> allBookings = bookingService.getAllBookings(
+                PageRequest.of(pageNo-1, pageSize, sort)
+        );
         return ResponseEntity.status(HttpStatus.OK).body(allBookings);
     }
 
@@ -45,7 +59,7 @@ public class BookingController {
     }
 
     @DeleteMapping("/cancel/{bookingId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<?> deleteBooking(@PathVariable("bookingId") UUID bookingId) {
         boolean isCanceled = bookingService.cancelBooking(bookingId);
         if (isCanceled) {

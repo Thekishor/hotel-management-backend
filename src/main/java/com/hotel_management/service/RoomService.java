@@ -2,6 +2,7 @@ package com.hotel_management.service;
 
 import com.hotel_management.dto.request.RoomRequest;
 import com.hotel_management.dto.response.RoomResponse;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
@@ -13,7 +14,7 @@ public interface RoomService {
 
     List<String> getAllRoomTypes();
 
-    List<RoomResponse> getAllRooms();
+    List<RoomResponse> getAllRooms(Pageable pageable);
 
     void deleteRoom(Long roomId);
 

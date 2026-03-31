@@ -12,11 +12,14 @@ import com.hotel_management.repository.UserRepository;
 import com.hotel_management.repository.VerificationTokenRepository;
 import com.hotel_management.security.CustomUserDetails;
 import com.hotel_management.security.CustomUserDetailsService;
-import com.hotel_management.mapper.RoomMapper;
+import com.hotel_management.specification.UserSpecification;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -114,9 +117,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        return users.stream().map(UserMapper::mapUserEntityToUserResponse).toList();
+    public List<UserResponse> getAllUsers(Pageable pageable, String search) {
+        Specification<User> userSpecification = UserSpecification.getSpecification(search);
+        return userRepository.findAll(userSpecification, pageable)
+                .stream().map(UserMapper::mapUserEntityToUserResponse).toList();
     }
 
     @Override
@@ -225,8 +229,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> isEmailVerified() {
-        List<User> users = userRepository.findAll().stream()
+    public List<UserResponse> isEmailVerified(PageRequest pageRequest) {
+        List<User> users = userRepository.findAll(pageRequest).stream()
                 .filter(User::getEmailVerified).toList();
         return users.stream().map(UserMapper::mapUserEntityToUserResponse).toList();
     }

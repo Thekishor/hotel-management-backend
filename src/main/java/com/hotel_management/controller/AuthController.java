@@ -6,7 +6,6 @@ import com.hotel_management.dto.request.UserRequest;
 import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +20,6 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/users/auth")
 @Slf4j
-@Tag(name = "Authentication", description = "Authentication API")
 public class AuthController {
 
     private final UserService userService;

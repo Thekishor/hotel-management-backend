@@ -2,6 +2,8 @@ package com.hotel_management.service;
 
 import com.hotel_management.dto.request.BookingRequest;
 import com.hotel_management.dto.response.BookingResponse;
+import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -11,7 +13,7 @@ public interface BookingService {
 
     BookingResponse findBookingByConfirmationCode(String confirmationCode);
 
-    List<BookingResponse> getAllBookings();
+    List<BookingResponse> getAllBookings(Pageable pageable);
 
     boolean cancelBooking(UUID bookingId);
 }

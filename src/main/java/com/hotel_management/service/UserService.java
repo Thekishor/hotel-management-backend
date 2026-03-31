@@ -3,6 +3,8 @@ package com.hotel_management.service;
 import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -13,7 +15,7 @@ public interface UserService {
 
     AuthResponse loginUser(AuthRequest request);
 
-    List<UserResponse> getAllUsers();
+    List<UserResponse> getAllUsers(Pageable pageable, String search);
 
     UserResponse getUserBookingHistory(UUID userId);
 
@@ -33,5 +35,5 @@ public interface UserService {
 
     boolean isAccountActive(String email);
 
-    List<UserResponse> isEmailVerified();
+    List<UserResponse> isEmailVerified(PageRequest pageRequest);
 }

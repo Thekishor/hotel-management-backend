@@ -9,7 +9,7 @@ import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.mapper.RoomMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,9 +46,10 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public List<RoomResponse> getAllRooms() {
-        return roomRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
-                .map(RoomMapper::mapRoomEntityToRoomResponse).toList();
+    public List<RoomResponse> getAllRooms(Pageable pageable) {
+        return roomRepository.findAll(pageable)
+                .stream().map(RoomMapper::mapRoomEntityToRoomResponse)
+                .toList();
     }
 
     @Override

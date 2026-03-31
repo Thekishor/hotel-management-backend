@@ -13,7 +13,7 @@ import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,8 +82,8 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public List<BookingResponse> getAllBookings() {
-        return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "id"))
+    public List<BookingResponse> getAllBookings(Pageable pageable) {
+        return bookingRepository.findAll(pageable)
                 .stream().map(BookingMapper::mapBookingEntityToBookingResponse).toList();
     }
 

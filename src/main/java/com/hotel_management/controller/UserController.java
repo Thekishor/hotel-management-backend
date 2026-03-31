@@ -3,9 +3,10 @@ package com.hotel_management.controller;
 import com.hotel_management.dto.request.ChangedPasswordRequest;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,27 +18,44 @@ import java.util.UUID;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/users")
-@Tag(name = "User", description = "User API")
 public class UserController {
 
     private final UserService userService;
 
     @GetMapping("/getAllUser")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        List<UserResponse> users = userService.getAllUsers();
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<List<UserResponse>> getAllUsers(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "5") int pageSize,
+            @RequestParam(required = false, defaultValue = "id") String sortBy,
+            @RequestParam(required = false, defaultValue = "ASC") String sortDir,
+            @RequestParam(required = false) String search
+    ) {
+        Sort sort = "ASC".equalsIgnoreCase(sortDir)
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        List<UserResponse> users = userService.getAllUsers(
+                PageRequest.of(pageNo - 1, pageSize, sort), search
+        );
         return ResponseEntity.status(HttpStatus.OK).body(users);
     }
 
     @GetMapping("/{userId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN') or #userId == authentication.principal.claim['USER_ID']")
     public ResponseEntity<UserResponse> getUserById(@PathVariable("userId") UUID userId) {
         UserResponse userResponse = userService.getUserById(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
 
     @GetMapping("/isEmailVerified")
-    public ResponseEntity<List<UserResponse>> getEmailVerifiedUser() {
-        List<UserResponse> emailVerified = userService.isEmailVerified();
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ResponseEntity<List<UserResponse>> getEmailVerifiedUser(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "5") int pageSize
+    ) {
+        List<UserResponse> emailVerified = userService
+                .isEmailVerified(PageRequest.of(pageNo - 1, pageSize));
         return new ResponseEntity<>(emailVerified, HttpStatus.OK);
     }
 
@@ -57,7 +75,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<?> deleteUser(@PathVariable("userId") UUID userId) {
         boolean isDeleted = userService.deleteUser(userId);
         if (isDeleted) {

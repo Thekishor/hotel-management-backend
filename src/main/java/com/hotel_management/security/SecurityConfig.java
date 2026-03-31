@@ -31,7 +31,7 @@ public class SecurityConfig {
     private final CustomUserDetailsService customUserDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public static final String[] OPENAPI_URLS = {
+    private static final String[] OPENAPI_URLS = {
             "/api/v1/auth/**",
             "/v2/api-docs",
             "/v3/api-docs",
