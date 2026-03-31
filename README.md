@@ -5,12 +5,14 @@
 - Spring jpa auditing and email verified by user
 
 # Modules
+
 - Backend: Java 21, Spring Boot, Spring Security, JWT
-- Security: JWT, Refresh Token, Role-Based Access Control
+- Security: JWT, Access Toke, Refresh Token, Role-Based Access Control
 - Email: JavaMail (Brevo SMTP), thymeleaf
-- Database: Postgresql
+- Database: Postgresql, Redis
 - Build Tool: Maven, Open Api Swagger for documentation
 - Spring Jpa Pagination, Sorting and Filtering with Specification
+- Docker: Docker compose for postgres and redis
 
  ```json
     // User Registration: POST http://localhost:4040/api/v1/users/auth/register
