@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    ports:
+      - "5433:5433"
+    networks:
+      - hotel-management
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis
+    container_name: redis
+    ports:
+      - "6378:6379"
+    networks:
+      - hotel-management
+
+networks:
+  hotel-management:
+    driver: bridge
+
+volumes:
+  postgres_data:

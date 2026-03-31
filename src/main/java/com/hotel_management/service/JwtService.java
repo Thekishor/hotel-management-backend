@@ -2,6 +2,7 @@ package com.hotel_management.service;
 
 import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
+import com.hotel_management.repository.JwtTokenRepository;
 import com.hotel_management.security.CustomUserDetails;
 import com.hotel_management.security.CustomUserDetailsService;
 import io.jsonwebtoken.*;
@@ -38,6 +39,7 @@ public class JwtService {
     private String secret;
 
     private final CustomUserDetailsService userDetailsService;
+    private final JwtTokenRepository jwtTokenRepository;
 
     public String generateAccessToken(final String username) {
         final Map<String, Object> claims = new HashMap<>();
@@ -126,7 +128,29 @@ public class JwtService {
         if (isTokenExpired(refreshToken)) {
             throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN);
         }
-        return generateAccessToken(claims.getSubject());
+
+        if (jwtTokenRepository.isRefreshTokenBlockListed(refreshToken)) {
+            throw new BusinessException(ErrorCode.BLACKLIST_TOKEN);
+        }
+        String userName = extractUserName(refreshToken);
+
+        String repositoryRefreshToken = jwtTokenRepository.getRefreshToken(userName);
+
+        if (repositoryRefreshToken == null || !repositoryRefreshToken.equals(refreshToken)) {
+            throw new BusinessException(ErrorCode.INVALID_TOKEN);
+        }
+
+        String accessToken = generateAccessToken(userName);
+
+        jwtTokenRepository.removeAccessToken(userName);
+
+        jwtTokenRepository.storeToken(
+                userName,
+                accessToken,
+                refreshToken
+        );
+
+        return accessToken;
     }
 }
 

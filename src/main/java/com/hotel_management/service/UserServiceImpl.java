@@ -9,6 +9,7 @@ import com.hotel_management.entity.VerificationToken;
 import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
 import com.hotel_management.mapper.UserMapper;
+import com.hotel_management.repository.JwtTokenRepository;
 import com.hotel_management.repository.PasswordResetTokenRepository;
 import com.hotel_management.repository.UserRepository;
 import com.hotel_management.repository.VerificationTokenRepository;
@@ -48,6 +49,7 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final EmailService emailService;
+    private final JwtTokenRepository jwtTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final VerificationTokenRepository verificationTokenRepository;
     private final CustomUserDetailsService customUserDetailsService;
@@ -103,13 +105,18 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ErrorCode.USER_NOT_FOUND);
         }
 
-        final String token =
+        final String accessToken =
                 this.jwtService.generateAccessToken(customUserDetails.getUsername());
         final String refreshToken =
                 this.jwtService.generateRefreshToken(customUserDetails.getUsername());
 
+        jwtTokenRepository.storeToken(
+                customUserDetails.getUsername(),
+                accessToken,
+                refreshToken
+        );
         return AuthResponse.builder()
-                .accessToken(token)
+                .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .tokenType(TOKEN_TYPE)
                 .build();
@@ -272,6 +279,18 @@ public class UserServiceImpl implements UserService {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public void logout() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null) {
+            log.error(String.valueOf(ErrorCode.USER_NOT_FOUND));
+            throw new BusinessException(ErrorCode.USER_NOT_FOUND);
+        }
+        jwtTokenRepository.removeAllTokens(authentication.getName());
     }
 
     private void checkUserEmail(String email) {

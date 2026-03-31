@@ -41,4 +41,6 @@ public interface UserService {
     void generateResetPasswordToken(String email);
 
     boolean validateResetPasswordToken(String token, ResetPasswordRequest resetPasswordRequest);
+
+    void logout();
 }

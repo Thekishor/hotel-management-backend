@@ -24,7 +24,8 @@ public enum ErrorCode {
     ROOM_NOT_AVAILABLE("ROOM_NOT_AVAILABLE", "Room not available for selected date range", HttpStatus.NOT_FOUND),
     INVALID_FILE("INVALID_FILE", "Invalid file: extension is missing", HttpStatus.BAD_REQUEST),
     ACTIVATION_TOKEN("ACTIVATION_TOKEN", "Activation token should not be null or empty", HttpStatus.BAD_REQUEST),
-    PASSWORD_RESET_TOKEN("PASSWORD_RESET_TOKEN", "Password Reset token should not be null or empty", HttpStatus.BAD_REQUEST);
+    PASSWORD_RESET_TOKEN("PASSWORD_RESET_TOKEN", "Password Reset token should not be null or empty", HttpStatus.BAD_REQUEST),
+    BLACKLIST_TOKEN("BLACKLIST_TOKEN", "token is blacklisted", HttpStatus.BAD_REQUEST);
 
     private final String code;
     private final String defaultMessage;
