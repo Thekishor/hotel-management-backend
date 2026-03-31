@@ -1,6 +1,5 @@
 package com.hotel_management.dto.request;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -11,7 +10,6 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Builder
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class RoomRequest {
 
     @NotBlank(message = "Room type is required")

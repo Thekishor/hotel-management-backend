@@ -23,7 +23,8 @@ public enum ErrorCode {
     MISMATCH_DATE("MISMATCH_DATE", "Check in date must come after check out date", HttpStatus.BAD_REQUEST),
     ROOM_NOT_AVAILABLE("ROOM_NOT_AVAILABLE", "Room not available for selected date range", HttpStatus.NOT_FOUND),
     INVALID_FILE("INVALID_FILE", "Invalid file: extension is missing", HttpStatus.BAD_REQUEST),
-    ACTIVATION_TOKEN("ACTIVATION_TOKEN", "Activation token should not be null or empty", HttpStatus.BAD_REQUEST);
+    ACTIVATION_TOKEN("ACTIVATION_TOKEN", "Activation token should not be null or empty", HttpStatus.BAD_REQUEST),
+    PASSWORD_RESET_TOKEN("PASSWORD_RESET_TOKEN", "Password Reset token should not be null or empty", HttpStatus.BAD_REQUEST);
 
     private final String code;
     private final String defaultMessage;

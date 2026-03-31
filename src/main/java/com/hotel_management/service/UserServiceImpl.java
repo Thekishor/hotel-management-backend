@@ -3,11 +3,13 @@ package com.hotel_management.service;
 import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
+import com.hotel_management.entity.PasswordResetToken;
 import com.hotel_management.entity.User;
 import com.hotel_management.entity.VerificationToken;
 import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
 import com.hotel_management.mapper.UserMapper;
+import com.hotel_management.repository.PasswordResetTokenRepository;
 import com.hotel_management.repository.UserRepository;
 import com.hotel_management.repository.VerificationTokenRepository;
 import com.hotel_management.security.CustomUserDetails;
@@ -29,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,6 +48,7 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final EmailService emailService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final VerificationTokenRepository verificationTokenRepository;
     private final CustomUserDetailsService customUserDetailsService;
 
@@ -72,25 +76,20 @@ public class UserServiceImpl implements UserService {
                 .build();
         VerificationToken savedToken = verificationTokenRepository.save(verificationToken);
         log.info("User verification information: {}", savedToken);
-        sendVerificationLink(savedToken, savedUser);
-    }
-
-    private void sendVerificationLink(VerificationToken savedToken, User savedUser) {
-        String verificationLink = url + "/activate?token=" + savedToken.getActivationToken();
+        String userVerificationLink = url + "/activate?token=" + savedToken.getActivationToken();
         try {
-            emailService.sendUserVerificationEmail(
+            emailService.sendEmailVerification(
                     savedUser.getEmail(),
                     savedUser.getFirstName(),
-                    verificationLink
+                    userVerificationLink
             );
-        } catch (MessagingException e) {
-            log.error(e.getMessage());
+        } catch (MessagingException exception) {
+            log.error(exception.getMessage());
         }
     }
 
     @Override
     public AuthResponse loginUser(AuthRequest request) {
-
         final Authentication authenticate = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
@@ -117,9 +116,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAllUsers(Pageable pageable, String search) {
-        Specification<User> userSpecification = UserSpecification.getSpecification(search);
-        return userRepository.findAll(userSpecification, pageable)
+    public List<UserResponse> getAllUsers(Pageable pageable, List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate) {
+        Specification<User> userSpecification = UserSpecification.getSpecification(roles, firstName, lastName, createdDate, lastModifiedDate);
+        log.info("User information: {}", userSpecification);
+        return userRepository.findAll(userSpecification, pageable).getContent()
                 .stream().map(UserMapper::mapUserEntityToUserResponse).toList();
     }
 
@@ -233,6 +233,45 @@ public class UserServiceImpl implements UserService {
         List<User> users = userRepository.findAll(pageRequest).stream()
                 .filter(User::getEmailVerified).toList();
         return users.stream().map(UserMapper::mapUserEntityToUserResponse).toList();
+    }
+
+    @Override
+    public void generateResetPasswordToken(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        PasswordResetToken passwordResetToken = PasswordResetToken.builder()
+                .user(user)
+                .token(UUID.randomUUID().toString())
+                .tokenExpiry(LocalDateTime.now().plusHours(1))
+                .build();
+        PasswordResetToken savedPasswordResetToken =
+                passwordResetTokenRepository.save(passwordResetToken);
+        String passwordRestLink = url + "/savePassword?token=" + savedPasswordResetToken.getToken();
+        emailService.sendResetPasswordLink(user.getEmail(), user.getFirstName(), passwordRestLink);
+    }
+
+    @Override
+    public boolean validateResetPasswordToken(String token, ResetPasswordRequest resetPasswordRequest) {
+        if (token == null || token.isEmpty()) {
+            log.warn("Password reset token should not be null or empty");
+            throw new BusinessException(ErrorCode.PASSWORD_RESET_TOKEN);
+        }
+        PasswordResetToken passwordResetToken = passwordResetTokenRepository.findByToken(token)
+                .orElseThrow(() -> new BusinessException(ErrorCode.PASSWORD_RESET_TOKEN));
+        User user = userRepository.findById(passwordResetToken.getUser().getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        if (passwordResetToken.getTokenExpiry().isAfter(LocalDateTime.now())) {
+            if (!resetPasswordRequest.getNewPassword().equals(resetPasswordRequest.getConfirmPassword())) {
+                throw new BusinessException(ErrorCode.MISMATCH_PASSWORD);
+            }
+            user.setPassword(passwordEncoder.encode(resetPasswordRequest.getNewPassword()));
+            userRepository.save(user);
+            passwordResetTokenRepository.delete(passwordResetToken);
+            return true;
+        }
+        return false;
     }
 
     private void checkUserEmail(String email) {

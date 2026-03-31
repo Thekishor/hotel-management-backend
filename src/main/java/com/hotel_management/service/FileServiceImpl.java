@@ -46,10 +46,12 @@ public class FileServiceImpl implements FileService {
             if (response.sdkHttpResponse().isSuccessful()) {
                 return "https://" + bucketName + ".s3.amazonaws.com/" + key;
             } else {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "An error occurred while uploading the image");
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "An error occurred while uploading the image");
             }
         } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, exception.getMessage());
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    exception.getMessage());
         }
     }
 

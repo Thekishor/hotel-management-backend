@@ -1,6 +1,5 @@
 package com.hotel_management.dto.request;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -13,7 +12,6 @@ import lombok.*;
 @Getter
 @Setter
 @Builder
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class UserRequest {
 
     @NotBlank(message = "Firstname is required")
@@ -47,14 +45,15 @@ public class UserRequest {
     )
     @Pattern(
             regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*\\W).{6,20}$",
-            message = "Password must include uppercase, lowercase, number, special character, and be at least 6 characters long"
+            message = "Password must include uppercase, lowercase, number, " +
+                    "special character, and be at least 6 characters long"
     )
     @Schema(example = "Kishor65473@@##")
     private String password;
 
     @NotBlank(message = "PhoneNumber is required")
     @Pattern(
-            regexp = "^[0-9]{10}$",
+            regexp = "^9(7[012456]|8[0124568])\\d{7}$",
             message = "Phone must be 10 digits long"
     )
     @Schema(example = "+977 9867234567")

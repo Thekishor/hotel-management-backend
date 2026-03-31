@@ -9,7 +9,7 @@
 - Security: JWT, Refresh Token, Role-Based Access Control
 - Email: JavaMail (Brevo SMTP), thymeleaf
 - Database: Postgresql
-- Build Tool: Maven
+- Build Tool: Maven, Open Api Swagger for documentation
 - Spring Jpa Pagination, Sorting and Filtering with Specification
 
  ```json

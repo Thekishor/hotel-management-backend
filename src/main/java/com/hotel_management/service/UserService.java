@@ -6,6 +6,7 @@ import com.hotel_management.dto.response.UserResponse;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,7 +16,7 @@ public interface UserService {
 
     AuthResponse loginUser(AuthRequest request);
 
-    List<UserResponse> getAllUsers(Pageable pageable, String search);
+    List<UserResponse> getAllUsers(Pageable pageable, List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate);
 
     UserResponse getUserBookingHistory(UUID userId);
 
@@ -36,4 +37,8 @@ public interface UserService {
     boolean isAccountActive(String email);
 
     List<UserResponse> isEmailVerified(PageRequest pageRequest);
+
+    void generateResetPasswordToken(String email);
+
+    boolean validateResetPasswordToken(String token, ResetPasswordRequest resetPasswordRequest);
 }

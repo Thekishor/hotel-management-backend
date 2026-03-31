@@ -1,8 +1,6 @@
 package com.hotel_management.controller;
 
-import com.hotel_management.dto.request.AuthRequest;
-import com.hotel_management.dto.request.RefreshRequest;
-import com.hotel_management.dto.request.UserRequest;
+import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
@@ -22,6 +20,7 @@ import java.util.Map;
 @Slf4j
 public class AuthController {
 
+    private static final String MESSAGE_KEY = "message";
     private final UserService userService;
 
     @PostMapping("/register")
@@ -29,7 +28,7 @@ public class AuthController {
         UserResponse userResponse = userService.registerUser(request);
         log.info("Current register user information: {} {}", userResponse, LocalDateTime.now());
         return new ResponseEntity<>(Map.of(
-                "message", "Please check your email to verify your account"
+                MESSAGE_KEY, "Please check your email to verify your account"
         ), HttpStatus.CREATED);
     }
 
@@ -53,5 +52,31 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshRequest refreshRequest) {
         return ResponseEntity.ok(userService.refreshToken(refreshRequest));
+    }
+
+    @PostMapping("/resetPassword")
+    public ResponseEntity<Map<String, String>> resetPassword(
+            @Valid @RequestBody ResetPasswordModel resetPasswordModel
+    ) {
+        userService.generateResetPasswordToken(resetPasswordModel.getEmail());
+        return new ResponseEntity<>(Map.of(
+                MESSAGE_KEY, "Password reset link sent to your email"
+        ), HttpStatus.OK);
+    }
+
+    @PostMapping("/savePassword")
+    public ResponseEntity<Map<String, String>> savePassword(
+            @RequestParam("token") String token,
+            @Valid @RequestBody ResetPasswordRequest resetPasswordRequest
+    ) {
+        boolean success = userService.validateResetPasswordToken(token, resetPasswordRequest);
+        if (success) {
+            return new ResponseEntity<>(Map.of(
+                    MESSAGE_KEY, "Password Change Successfully"
+            ), HttpStatus.OK);
+        }
+        return new ResponseEntity<>(Map.of(
+                MESSAGE_KEY, "Reset Password link expired or invalid"
+        ), HttpStatus.BAD_REQUEST);
     }
 }

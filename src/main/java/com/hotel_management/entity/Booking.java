@@ -39,11 +39,11 @@ public class Booking extends BaseEntity {
     @Column(name = "booking_confirmation_code")
     private String bookingConfirmationCode;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne
     @JoinColumn(name = "room_id")
     private Room room;
 

@@ -28,7 +28,7 @@ public class EmailService {
     private final SpringTemplateEngine templateEngine;
 
     @Async
-    public void sendUserVerificationEmail(
+    public void sendEmailVerification(
             String toEmail,
             String firstName,
             String verificationLink
@@ -57,6 +57,38 @@ public class EmailService {
             log.warn("WARNING- Can not send email during verification user register processing to:  {}", toEmail);
         } catch (Exception exception) {
             log.error("Error Occurs During Mail Sending verification user register: {}", exception.getMessage(), exception);
+        }
+    }
+
+    public void sendResetPasswordLink(
+            String toEmail,
+            String firstName,
+            String resetPasswordLink
+    ) {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message);
+
+        final String template = EmailTemplates.PASSWORD_RESET_EVENT.getTemplate();
+        final String subject = EmailTemplates.PASSWORD_RESET_EVENT.getSubject();
+
+        Map<String, Object> variable = new HashMap<>();
+        variable.put("firstName", firstName);
+        variable.put("resetPasswordLink", resetPasswordLink);
+
+        Context context = new Context();
+        context.setVariables(variable);
+
+        try {
+            String htmlTemplate = templateEngine.process(template, context);
+            helper.setTo(toEmail);
+            helper.setSubject(subject);
+            helper.setFrom(email);
+            helper.setText(htmlTemplate, true);
+            mailSender.send(message);
+        } catch (MessagingException exception) {
+            log.warn("WARNING- Can not send email during reset user password processing to:  {}", toEmail);
+        } catch (Exception exception) {
+            log.error("Error Occurs During Mail Sending reset user password: {}", exception.getMessage(), exception);
         }
     }
 }

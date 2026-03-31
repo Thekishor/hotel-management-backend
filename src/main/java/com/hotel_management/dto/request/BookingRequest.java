@@ -1,7 +1,6 @@
 package com.hotel_management.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -12,7 +11,6 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @Builder
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class BookingRequest {
 
     @NotNull(message = "Check-in date is required")
