@@ -10,6 +10,8 @@
 - Email: JavaMail (Brevo SMTP), thymeleaf
 - Database: Postgresql
 - Build Tool: Maven
+- Spring Jpa Pagination, Sorting and Filtering with Specification
+
  ```json
     // User Registration: POST http://localhost:4040/api/v1/users/auth/register
   {
