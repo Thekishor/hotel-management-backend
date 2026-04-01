@@ -40,7 +40,7 @@ public class JwtTokenRepository {
     }
 
     private void storeTokenInRedis(String key, String token, long expirationTime) {
-        redisTemplate.opsForValue().set(key, token, expirationTime);
+        redisTemplate.opsForValue().set(key, token, expirationTime, TimeUnit.MILLISECONDS);
     }
 
     public String getAccessToken(String username) {
@@ -77,6 +77,17 @@ public class JwtTokenRepository {
             String refreshBlackListKey = REFRESH_BLACKLIST_PREFIX + refreshToken;
             blackListToken(refreshBlackListKey, refreshTokenExpirationTime);
         }
+    }
+
+    public boolean isRefreshTokenBlockListed(String token) {
+        String key = REFRESH_BLACKLIST_PREFIX + token;
+        // Boolean = true/false/null, boolean = true/false
+        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
+    }
+
+    public boolean isAccessTokenBlockListed(String token) {
+        String key = ACCESS_BLACKLIST_PREFIX + token;
+        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
     }
 
     private void blackListToken(String blackListKey, long expiration) {

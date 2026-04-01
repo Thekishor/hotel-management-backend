@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/bookings")
+@RequestMapping("/api/v1/bookings")
 @RequiredArgsConstructor
 public class BookingController {
 
@@ -53,7 +53,9 @@ public class BookingController {
     }
 
     @GetMapping("/get-by-confirmation-code/{confirmationCode}")
-    public ResponseEntity<BookingResponse> getBookingByConfirmationCode(@PathVariable("confirmationCode") String confirmationCode) {
+    public ResponseEntity<BookingResponse> getBookingByConfirmationCode(
+            @PathVariable("confirmationCode") String confirmationCode
+    ) {
         BookingResponse booking = bookingService.findBookingByConfirmationCode(confirmationCode);
         return ResponseEntity.status(HttpStatus.OK).body(booking);
     }
@@ -65,7 +67,8 @@ public class BookingController {
         if (isCanceled) {
             return ResponseEntity.status(HttpStatus.OK).body("Booking canceled successfully");
         } else {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unable to cancel booking information");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Unable to cancel booking information");
         }
     }
 

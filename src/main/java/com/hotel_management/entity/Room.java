@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "rooms")
+@Table(name = "room_db")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

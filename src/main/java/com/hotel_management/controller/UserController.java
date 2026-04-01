@@ -25,7 +25,7 @@ public class UserController {
 
     private final UserService userService;
 
-    @GetMapping("/getAllUser")
+    @GetMapping("/getAll")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<List<UserResponse>> getAllUsers(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
@@ -76,12 +76,6 @@ public class UserController {
         List<UserResponse> emailVerified = userService
                 .isEmailVerified(PageRequest.of(pageNo - 1, pageSize));
         return new ResponseEntity<>(emailVerified, HttpStatus.OK);
-    }
-
-    @GetMapping("/isAccountActive/{email}")
-    public ResponseEntity<?> accountActive(@PathVariable("email") String email) {
-        boolean isActivated = userService.isAccountActive(email);
-        return isActivated ? ResponseEntity.ok(true) : ResponseEntity.ok(false);
     }
 
     @PostMapping("/changePassword")

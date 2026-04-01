@@ -34,8 +34,6 @@ public interface UserService {
 
     boolean activatedProfile(String token);
 
-    boolean isAccountActive(String email);
-
     List<UserResponse> isEmailVerified(PageRequest pageRequest);
 
     void generateResetPasswordToken(String email);

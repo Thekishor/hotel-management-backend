@@ -20,11 +20,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/rooms")
+@RequestMapping("/api/v1/rooms")
 @RequiredArgsConstructor
 public class RoomController {
 
     private final RoomService roomService;
+    private final ObjectMapper mapper;
 
     @PostMapping("/add")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
@@ -32,7 +33,6 @@ public class RoomController {
             @Valid @RequestPart("room") String roomInfo,
             @RequestPart("file") MultipartFile file
     ) throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
         RoomRequest request = mapper.readValue(roomInfo, RoomRequest.class);
         RoomResponse roomResponse = roomService.addRoom(request, file);
         return ResponseEntity.status(HttpStatus.CREATED).body(roomResponse);
@@ -50,7 +50,7 @@ public class RoomController {
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
         List<RoomResponse> responses = roomService.getAllRooms(
-                PageRequest.of(pageNo-1, pageSize, sort)
+                PageRequest.of(pageNo - 1, pageSize, sort)
         );
         return ResponseEntity.status(HttpStatus.OK).body(responses);
     }
@@ -80,7 +80,8 @@ public class RoomController {
             @RequestParam(required = false) String roomType
     ) {
         if (checkInDate == null || checkOutDate == null || roomType.isBlank()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Please provide values for all the fields");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Please provide values for all the fields");
         }
         List<RoomResponse> availableRoomsByDateAndType =
                 roomService.getAvailableRoomsByDateAndType(checkInDate, checkOutDate, roomType);
@@ -93,15 +94,10 @@ public class RoomController {
             @PathVariable("roomId") Long roomId,
             @Valid @RequestPart("room") String roomInfo,
             @RequestPart("file") MultipartFile file
-    ) {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            RoomRequest request = mapper.readValue(roomInfo, RoomRequest.class);
-            RoomResponse roomResponse = roomService.updateRoom(roomId, request, file);
-            return ResponseEntity.status(HttpStatus.OK).body(roomResponse);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+    ) throws JsonProcessingException {
+        RoomRequest request = mapper.readValue(roomInfo, RoomRequest.class);
+        RoomResponse roomResponse = roomService.updateRoom(roomId, request, file);
+        return ResponseEntity.status(HttpStatus.OK).body(roomResponse);
     }
 
     @DeleteMapping("/delete/{roomId}")

@@ -85,23 +85,19 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
-        final List<ErrorResponse.ValidationError> errors = new ArrayList<>();
+    public ResponseEntity<List<ValidationError>> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+        final List<ValidationError> errors = new ArrayList<>();
         exception.getBindingResult()
                 .getAllErrors().forEach(error -> {
                     final String fieldName = ((FieldError) error).getField();
-                    final String errorCode = error.getDefaultMessage();
-                    errors.add(ErrorResponse.ValidationError.builder()
+                    final String message = error.getDefaultMessage();
+                    errors.add(ValidationError.builder()
                             .field(fieldName)
-                            .code(errorCode)
-                            .message(errorCode)
+                            .message(message)
                             .build());
                 });
 
-        final ErrorResponse errorResponse = ErrorResponse.builder()
-                .validationErrors(errors)
-                .build();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(errorResponse);
+                .body(errors);
     }
 }

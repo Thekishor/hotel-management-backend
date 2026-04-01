@@ -25,7 +25,9 @@ public enum ErrorCode {
     INVALID_FILE("INVALID_FILE", "Invalid file: extension is missing", HttpStatus.BAD_REQUEST),
     ACTIVATION_TOKEN("ACTIVATION_TOKEN", "Activation token should not be null or empty", HttpStatus.BAD_REQUEST),
     PASSWORD_RESET_TOKEN("PASSWORD_RESET_TOKEN", "Password Reset token should not be null or empty", HttpStatus.BAD_REQUEST),
-    BLACKLIST_TOKEN("BLACKLIST_TOKEN", "token is blacklisted", HttpStatus.BAD_REQUEST);
+    BLACKLIST_TOKEN("BLACKLIST_TOKEN", "token is blacklisted", HttpStatus.BAD_REQUEST),
+    INACTIVE_ACCOUNT("INACTIVE_ACCOUNT", "Account is inactive", HttpStatus.BAD_REQUEST),
+    EMAIL_UNVERIFIED("EMAIL_UNVERIFIED", "Email not verified", HttpStatus.BAD_REQUEST);
 
     private final String code;
     private final String defaultMessage;

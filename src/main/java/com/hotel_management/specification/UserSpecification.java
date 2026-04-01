@@ -9,8 +9,8 @@ import java.util.Date;
 import java.util.List;
 
 public class UserSpecification {
-    private UserSpecification() {
-    }
+
+    private UserSpecification() {}
 
     public static Specification<User> getSpecification(List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate) {
         return (root, query, criteriaBuilder) -> {

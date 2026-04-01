@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
-@Table(name = "booking")
+@Table(name = "booking_db")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

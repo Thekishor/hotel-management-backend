@@ -92,6 +92,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public AuthResponse loginUser(AuthRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        if (!isEmailVerified(request.getEmail())) {
+            throw new BusinessException(ErrorCode.EMAIL_UNVERIFIED);
+        }
+
+        if (!isAccountActive(user.getEmail())) {
+            throw new BusinessException(ErrorCode.INACTIVE_ACCOUNT);
+        }
+
         final Authentication authenticate = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
@@ -218,7 +229,7 @@ public class UserServiceImpl implements UserService {
 
         if (verificationToken.getActivationTokenExpiry().isAfter(LocalDateTime.now())) {
             user.setIsActive(true);
-            user.setEmailVerified(true);
+            user.setIsEmailVerified(true);
             userRepository.save(user);
             verificationTokenRepository.delete(verificationToken);
             return true;
@@ -230,15 +241,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean isAccountActive(String email) {
-        return userRepository.findByEmail(email)
-                .map(User::getIsActive).orElse(false);
-    }
-
-    @Override
     public List<UserResponse> isEmailVerified(PageRequest pageRequest) {
         List<User> users = userRepository.findAll(pageRequest).stream()
-                .filter(User::getEmailVerified).toList();
+                .filter(User::getIsEmailVerified).toList();
         return users.stream().map(UserMapper::mapUserEntityToUserResponse).toList();
     }
 
@@ -291,6 +296,16 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ErrorCode.USER_NOT_FOUND);
         }
         jwtTokenRepository.removeAllTokens(authentication.getName());
+    }
+
+    private boolean isAccountActive(String email) {
+        return userRepository.findByEmail(email)
+                .map(User::getIsActive).orElse(false);
+    }
+
+    private boolean isEmailVerified(String email) {
+        return userRepository.findByEmail(email)
+                .map(User::getIsEmailVerified).orElse(false);
     }
 
     private void checkUserEmail(String email) {

@@ -27,7 +27,7 @@ import io.swagger.v3.oas.annotations.servers.Server;
         ),
         servers = @Server(
                 description = "local dev",
-                url = "http://localhost:4040/api/v1/users"
+                url = "http://localhost:4040"
         ), security = {
                 @SecurityRequirement(
                         name = "bearerAuth"

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "user_table")
+@Table(name = "user_db")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -45,7 +45,7 @@ public class User extends BaseEntity {
     private Boolean isActive;
 
     @Column(name = "email_verified")
-    private Boolean emailVerified;
+    private Boolean isEmailVerified;
 
     @OneToMany(
             mappedBy = "user",
@@ -62,8 +62,8 @@ public class User extends BaseEntity {
         if (this.isActive == null) {
             this.isActive = false;
         }
-        if (this.emailVerified == null) {
-            this.emailVerified = false;
+        if (this.isEmailVerified == null) {
+            this.isEmailVerified = false;
         }
     }
 

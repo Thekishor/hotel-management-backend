@@ -52,9 +52,10 @@ public class UserRequest {
     private String password;
 
     @NotBlank(message = "PhoneNumber is required")
+    @Size(min = 10, max = 10, message = "Phone number must be exactly 10 digits")
     @Pattern(
             regexp = "^9(7[012456]|8[0124568])\\d{7}$",
-            message = "Phone must be 10 digits long"
+            message = "Invalid phone number"
     )
     @Schema(example = "+977 9867234567")
     private String phoneNumber;
