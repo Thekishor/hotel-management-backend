@@ -33,5 +33,5 @@ public class ChangedPasswordRequest {
             max = 20,
             message = "Confirm password must be between 6 to 20 characters"
     )
-    private String confirmNewPassword;
+    private String confirmPassword;
 }

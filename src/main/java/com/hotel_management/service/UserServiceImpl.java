@@ -199,7 +199,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void changePassword(ChangedPasswordRequest request) {
         UserResponse userResponse = getLoggedInUser();
-        if (!request.getNewPassword().equals(request.getConfirmNewPassword())) {
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
             throw new BusinessException(ErrorCode.CHANGE_PASSWORD_MISMATCH);
         }
 

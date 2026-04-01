@@ -10,14 +10,15 @@ import java.util.List;
 
 public class UserSpecification {
 
-    private UserSpecification() {}
+    private UserSpecification() {
+    }
 
     public static Specification<User> getSpecification(List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate) {
         return (root, query, criteriaBuilder) -> {
 
             List<Predicate> list = new ArrayList<>();
 
-            if (!roles.isEmpty()) {
+            if (roles != null) {
                 list.add(criteriaBuilder.equal(root.get("role"), roles));
             }
 

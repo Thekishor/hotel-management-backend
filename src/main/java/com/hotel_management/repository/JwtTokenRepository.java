@@ -91,7 +91,12 @@ public class JwtTokenRepository {
     }
 
     private void blackListToken(String blackListKey, long expiration) {
-        redisTemplate.opsForValue().set(blackListKey, "blacklisted", expiration, TimeUnit.MILLISECONDS);
+        redisTemplate.opsForValue().set(
+                blackListKey,
+                "blacklisted",
+                expiration,
+                TimeUnit.MILLISECONDS
+        );
     }
 
     public void removeAccessToken(String username) {

@@ -79,14 +79,14 @@ public class UserController {
     }
 
     @PostMapping("/changePassword")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(@Valid @RequestBody final ChangedPasswordRequest request) {
+    public ResponseEntity<String> changePassword(@Valid @RequestBody final ChangedPasswordRequest request) {
         userService.changePassword(request);
+        return new ResponseEntity<>("Password changed successfully", HttpStatus.OK);
     }
 
     @DeleteMapping("/{userId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<?> deleteUser(@PathVariable("userId") UUID userId) {
+    public ResponseEntity<String> deleteUser(@PathVariable("userId") UUID userId) {
         boolean isDeleted = userService.deleteUser(userId);
         if (isDeleted) {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).body("User Deleted Successfully");

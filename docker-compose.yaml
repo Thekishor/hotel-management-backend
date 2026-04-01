@@ -1,9 +1,9 @@
 services:
   postgres:
     image: postgres:17
-    container_name: postgres_db
+    container_name: hm_postgres_db
     ports:
-      - "5433:5433"
+      - "5433:5432"
     networks:
       - hotel-management
     environment:
@@ -11,14 +11,14 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - hotel-db:/var/lib/postgresql/data
     restart: always
 
   redis:
     image: redis
-    container_name: redis_db
+    container_name: hm_redis_db
     ports:
-      - "6378:6379"
+      - "6379:6379"
     networks:
       - hotel-management
 
@@ -27,4 +27,4 @@ networks:
     driver: bridge
 
 volumes:
-  postgres_data:
+  hotel-db:
