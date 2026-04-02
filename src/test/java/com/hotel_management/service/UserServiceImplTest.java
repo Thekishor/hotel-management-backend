@@ -221,7 +221,7 @@ class UserServiceImplTest {
             );
 
             userResponseList = userService.getAllUsers(pageable,
-                    List.of("ROLE_USER"), "Kishor", "Pandey", null, null);
+                    List.of("ROLE_USER"), "", "Pandey", null, null);
 
             //then
             assertNotNull(userResponseList);
@@ -231,7 +231,12 @@ class UserServiceImplTest {
             assertEquals(List.of("ROLE_ADMIN"), userResponseList.get(0).getRole());
             assertEquals("Radha", userResponseList.get(1).getFirstName());
             assertEquals("Karki", userResponseList.get(1).getLastName());
+            assertEquals(List.of("ROLE_USER"), userResponseList.get(1).getRole());
             assertEquals("Krishna", userResponseList.get(2).getFirstName());
+            assertNotEquals(List.of("ROLE_ADMIN"), userResponseList.get(2).getRole());
+            assertNotEquals(List.of("ROLE_USER"), userResponseList.get(0).getRole());
+            assertNotEquals(UUID.fromString("cd1cd960-8ad0-46c8-b31d-86d79a6e4f27"), userResponseList.get(2).getId());
+            assertNotEquals(UUID.fromString("cd1cd960-8ad0-46c8-b31d-86d79a6e4f27"), userResponseList.get(1).getId());
 
             //verify
             verify(userRepository, times(1)).findAll(any(Specification.class), any(Pageable.class));

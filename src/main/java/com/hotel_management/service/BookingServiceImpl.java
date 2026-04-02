@@ -1,6 +1,7 @@
 package com.hotel_management.service;
 
 import com.hotel_management.dto.request.BookingRequest;
+import com.hotel_management.dto.response.BookingMailResponse;
 import com.hotel_management.dto.response.BookingResponse;
 import com.hotel_management.entity.Booking;
 import com.hotel_management.entity.Room;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository bookingRepository;
+    private final EmailService emailService;
     private final RoomService roomService;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
@@ -57,7 +59,19 @@ public class BookingServiceImpl implements BookingService {
             booking.setUser(user);
             final String confirmationCode = generateRandomConfirmationCode(16);
             booking.setBookingConfirmationCode(confirmationCode);
-            bookingRepository.save(booking);
+            Booking savedBooking = bookingRepository.save(booking);
+            emailService.sendBookingInformation(
+                    BookingMailResponse.builder()
+                            .bookingConfirmationCode(savedBooking.getBookingConfirmationCode())
+                            .checkInData(savedBooking.getCheckInDate())
+                            .checkOutData(savedBooking.getCheckOutDate())
+                            .totalNumberOfGuest(savedBooking.getTotalNumberOfGuest())
+                            .roomType(room.getRoomType())
+                            .toEmail(user.getEmail())
+                            .firstName(user.getFirstName())
+                            .price(room.getPrice())
+                            .build()
+            );
             return confirmationCode;
         } catch (Exception exception) {
             throw new IllegalArgumentException(exception.getMessage());
