@@ -15,6 +15,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
@@ -41,8 +45,8 @@ class UserServiceImplTest {
     @InjectMocks
     private UserServiceImpl userService;
 
-    private UUID userId;
-    private String activationToken;
+    private List<User> userList;
+    private List<UserResponse> userResponseList;
     private String encryptedPassword;
     private UserRequest userRequest;
     private UserResponse userResponse;
@@ -51,14 +55,71 @@ class UserServiceImplTest {
 
     @BeforeEach
     void setInformation() {
-        //set user id
-        userId = UUID.randomUUID();
 
         //set user encrypted password
-        encryptedPassword = "$2a$10$Xat6n/fRybmZy7sQ/PXyoO.VIndwTKAckEZ7hDMcaVOtgtTHlpb7S";
+        encryptedPassword = "$2a$12$kQX2/xVUgHLnPSNbsvHjSepacKnM6ijedTeCxaT2ZfklqqYHRejVO";
 
-        //activation token
-        activationToken = UUID.randomUUID().toString();
+        //list of users
+        userList = List.of(
+                User.builder()
+                        .id(UUID.fromString("cd1cd960-8ad0-46c8-b31d-86d79a6e4f27"))
+                        .firstName("Kishor")
+                        .lastName("Pandey")
+                        .email("kishorpandey98@gmail.com")
+                        .password(encryptedPassword)
+                        .phoneNumber("9867543456")
+                        .role(List.of("ROLE_ADMIN"))
+                        .build(),
+                User.builder()
+                        .id(UUID.fromString("10159238-2d6d-4202-9296-9f76ec54e089"))
+                        .firstName("Radha")
+                        .lastName("Karki")
+                        .email("radhakarki98@gmail.com")
+                        .password(encryptedPassword)
+                        .phoneNumber("9865789098")
+                        .role(List.of("ROLE_USER"))
+                        .build(),
+                User.builder()
+                        .id(UUID.fromString("8a268678-d270-4984-9fdf-f33d1113e28b"))
+                        .firstName("Krishna")
+                        .lastName("Pandey")
+                        .email("krishnapandey98@gmail.com")
+                        .password(encryptedPassword)
+                        .phoneNumber("9863245678")
+                        .role(List.of("ROLE_USER"))
+                        .build()
+        );
+
+        //list of user response
+        userResponseList = List.of(
+                UserResponse.builder()
+                        .id(UUID.fromString("cd1cd960-8ad0-46c8-b31d-86d79a6e4f27"))
+                        .firstName("Kishor")
+                        .lastName("Pandey")
+                        .email("kishorpandey98@gmail.com")
+                        .phoneNumber("9867543456")
+                        .role(List.of("ROLE_ADMIN"))
+                        .bookingResponses(null)
+                        .build(),
+                UserResponse.builder()
+                        .id(UUID.fromString("10159238-2d6d-4202-9296-9f76ec54e089"))
+                        .firstName("Radha")
+                        .lastName("Karki")
+                        .email("radhakarki98@gmail.com")
+                        .phoneNumber("9865789098")
+                        .role(List.of("ROLE_USER"))
+                        .bookingResponses(null)
+                        .build(),
+                UserResponse.builder()
+                        .id(UUID.fromString("8a268678-d270-4984-9fdf-f33d1113e28b"))
+                        .firstName("Krishna")
+                        .lastName("Pandey")
+                        .email("krishnapandey98@gmail.com")
+                        .phoneNumber("9863245678")
+                        .role(List.of("ROLE_USER"))
+                        .bookingResponses(null)
+                        .build()
+        );
 
         // user request
         userRequest = UserRequest.builder()
@@ -71,7 +132,7 @@ class UserServiceImplTest {
 
         //saved user
         savedUser = User.builder()
-                .id(userId)
+                .id(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"))
                 .firstName("Kishor")
                 .lastName("Pandey")
                 .email("kishorpandey98@gmail.com")
@@ -81,7 +142,7 @@ class UserServiceImplTest {
 
         //user response
         userResponse = UserResponse.builder()
-                .id(userId)
+                .id(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"))
                 .firstName("Kishor")
                 .lastName("Pandey")
                 .email("kishorpandey98@gmail.com")
@@ -93,7 +154,7 @@ class UserServiceImplTest {
         //saved verification
         savedVerificationToken = VerificationToken.builder()
                 .user(savedUser)
-                .activationToken(activationToken)
+                .activationToken(UUID.randomUUID().toString())
                 .activationTokenExpiry(LocalDateTime.now().plusHours(1))
                 .build();
     }
@@ -132,7 +193,8 @@ class UserServiceImplTest {
             assertNotNull(userResponse);
             assertEquals("Kishor", userResponse.getFirstName());
             assertEquals("Pandey", userResponse.getLastName());
-            assertEquals(userId, userResponse.getId());
+            assertEquals(encryptedPassword, savedUser.getPassword());
+            assertEquals(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"), userResponse.getId());
 
             //Verify
             verify(passwordEncoder, times(1))
@@ -145,6 +207,34 @@ class UserServiceImplTest {
                     .save(any(VerificationToken.class));
             verify(userRepository, times(1))
                     .save(any(User.class));
+        }
+
+        @Test
+        @DisplayName("Get all users")
+        void shouldReturnAllUserSuccessfully() {
+
+            Pageable pageable =
+                    PageRequest.of(0, 5);
+            //when
+            when(userRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(
+                    new PageImpl<>(userList)
+            );
+
+            userResponseList = userService.getAllUsers(pageable,
+                    List.of("ROLE_USER"), "Kishor", "Pandey", null, null);
+
+            //then
+            assertNotNull(userResponseList);
+            assertEquals(3, userResponseList.size());
+            assertEquals("Kishor", userResponseList.get(0).getFirstName());
+            assertEquals("Pandey", userResponseList.get(0).getLastName());
+            assertEquals(List.of("ROLE_ADMIN"), userResponseList.get(0).getRole());
+            assertEquals("Radha", userResponseList.get(1).getFirstName());
+            assertEquals("Karki", userResponseList.get(1).getLastName());
+            assertEquals("Krishna", userResponseList.get(2).getFirstName());
+
+            //verify
+            verify(userRepository, times(1)).findAll(any(Specification.class), any(Pageable.class));
         }
     }
 

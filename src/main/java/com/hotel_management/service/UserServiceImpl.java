@@ -134,8 +134,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAllUsers(Pageable pageable, List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate) {
-        Specification<User> userSpecification = UserSpecification.getSpecification(roles, firstName, lastName, createdDate, lastModifiedDate);
+    public List<UserResponse> getAllUsers(
+            Pageable pageable,
+            List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate
+    ) {
+        Specification<User> userSpecification = UserSpecification
+                .getSpecification(roles, firstName, lastName, createdDate, lastModifiedDate);
         log.info("User information: {}", userSpecification);
         return userRepository.findAll(userSpecification, pageable).getContent()
                 .stream().map(UserMapper::mapUserEntityToUserResponse).toList();
@@ -259,12 +263,20 @@ public class UserServiceImpl implements UserService {
                 .build();
         PasswordResetToken savedPasswordResetToken =
                 passwordResetTokenRepository.save(passwordResetToken);
-        String passwordRestLink = url + "/savePassword?token=" + savedPasswordResetToken.getToken();
-        emailService.sendResetPasswordLink(user.getEmail(), user.getFirstName(), passwordRestLink);
+        String passwordRestLink = url + "/savePassword?token="
+                + savedPasswordResetToken.getToken();
+        emailService.sendResetPasswordLink(
+                user.getEmail(),
+                user.getFirstName(),
+                passwordRestLink
+        );
     }
 
     @Override
-    public boolean validateResetPasswordToken(String token, ResetPasswordRequest resetPasswordRequest) {
+    public boolean validateResetPasswordToken(
+            String token,
+            ResetPasswordRequest resetPasswordRequest
+    ) {
         if (token == null || token.isEmpty()) {
             log.warn("Password reset token should not be null or empty");
             throw new BusinessException(ErrorCode.PASSWORD_RESET_TOKEN);
