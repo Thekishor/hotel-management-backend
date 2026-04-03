@@ -23,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -240,6 +241,20 @@ class UserServiceImplTest {
 
             //verify
             verify(userRepository, times(1)).findAll(any(Specification.class), any(Pageable.class));
+        }
+
+        @Test
+        @DisplayName("Delete user")
+        void shouldUserDeletedSuccessfully() {
+
+            //when
+            when(userRepository.findById(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8")))
+                    .thenReturn(Optional.of(savedUser));
+            boolean isDeleted = userService.deleteUser(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"));
+
+            assertEquals(isDeleted, true);
+
+            verify(userRepository, times(1)).findById(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"));
         }
     }
 
