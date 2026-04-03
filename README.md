@@ -7,7 +7,7 @@
 # Modules
 
 - Backend: Java 21, Spring Boot, Spring Security, JWT
-- Security: JWT, Access Toke, Refresh Token, Role-Based Access Control
+- Security: JWT, Access Toke, Refresh Token, Role-Based Access Control, Rate limit with bucket4j + redis
 - Email: JavaMail (Brevo SMTP), thymeleaf
 - Database: Postgresql, Redis
 - Build Tool: Maven, Open Api Swagger for documentation
