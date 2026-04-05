@@ -62,7 +62,7 @@ public class RoomController {
     }
 
     @GetMapping("room-by-id/{roomId}")
-    public ResponseEntity<RoomResponse> getRoomById(@PathVariable("roomId") Long roomId) {
+    public ResponseEntity<RoomResponse> getRoomById(@PathVariable Long roomId) {
         RoomResponse roomResponse = roomService.getRoomById(roomId);
         return ResponseEntity.status(HttpStatus.OK).body(roomResponse);
     }
@@ -91,7 +91,7 @@ public class RoomController {
     @PutMapping("/update/{roomId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoomResponse> updateRoom(
-            @PathVariable("roomId") Long roomId,
+            @PathVariable Long roomId,
             @Valid @RequestPart("room") String roomInfo,
             @RequestPart("file") MultipartFile file
     ) throws JsonProcessingException {
@@ -102,7 +102,7 @@ public class RoomController {
 
     @DeleteMapping("/delete/{roomId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<?> deleteRoom(@PathVariable("roomId") Long roomId) {
+    public ResponseEntity<?> deleteRoom(@PathVariable Long roomId) {
         roomService.deleteRoom(roomId);
         return ResponseEntity.status(HttpStatus.OK).body("Room deleted successfully");
     }

@@ -22,7 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class EmailService {
 
-    private static final String NAME = "firstName";
+    private static final String NAME = "fullName";
 
     @Value("${app.security.user.email}")
     private String email;
@@ -33,7 +33,7 @@ public class EmailService {
     @Async
     public void sendEmailVerification(
             String toEmail,
-            String firstName,
+            String fullName,
             String verificationLink
     ) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
@@ -43,7 +43,7 @@ public class EmailService {
         final String subject = EmailTemplates.VERIFICATION_EVENT.getSubject();
 
         Map<String, Object> variable = new HashMap<>();
-        variable.put(NAME, firstName);
+        variable.put(NAME, fullName);
         variable.put("verificationLink", verificationLink);
 
         Context context = new Context();
@@ -66,7 +66,7 @@ public class EmailService {
     @Async
     public void sendResetPasswordLink(
             String toEmail,
-            String firstName,
+            String fullName,
             String resetPasswordLink
     ) {
         MimeMessage message = mailSender.createMimeMessage();
@@ -76,7 +76,7 @@ public class EmailService {
         final String subject = EmailTemplates.PASSWORD_RESET_EVENT.getSubject();
 
         Map<String, Object> variable = new HashMap<>();
-        variable.put(NAME, firstName);
+        variable.put(NAME, fullName);
         variable.put("resetPasswordLink", resetPasswordLink);
 
         Context context = new Context();
@@ -111,7 +111,7 @@ public class EmailService {
         map.put("checkOutData", bookingMailResponse.getCheckOutData());
         map.put("roomName", bookingMailResponse.getRoomType());
         map.put("guestCount", bookingMailResponse.getTotalNumberOfGuest());
-        map.put(NAME, bookingMailResponse.getFirstName());
+        map.put(NAME, bookingMailResponse.getFullName());
         map.put("confirmationCode", bookingMailResponse.getBookingConfirmationCode());
         map.put("totalPrice", bookingMailResponse.getPrice());
 

@@ -25,8 +25,8 @@ public class BookingController {
     @PostMapping("book-room/{roomId}/{userId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_USER')")
     public ResponseEntity<String> saveBookings(
-            @PathVariable("roomId") Long roomId,
-            @PathVariable("userId") UUID userId,
+            @PathVariable Long roomId,
+            @PathVariable UUID userId,
             @Valid @RequestBody BookingRequest request
     ) {
         String confirmationCode = bookingService.saveBooking(roomId, userId, request);
@@ -54,7 +54,7 @@ public class BookingController {
 
     @GetMapping("/get-by-confirmation-code/{confirmationCode}")
     public ResponseEntity<BookingResponse> getBookingByConfirmationCode(
-            @PathVariable("confirmationCode") String confirmationCode
+            @PathVariable String confirmationCode
     ) {
         BookingResponse booking = bookingService.findBookingByConfirmationCode(confirmationCode);
         return ResponseEntity.status(HttpStatus.OK).body(booking);
@@ -62,7 +62,7 @@ public class BookingController {
 
     @DeleteMapping("/cancel/{bookingId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<?> deleteBooking(@PathVariable("bookingId") UUID bookingId) {
+    public ResponseEntity<?> deleteBooking(@PathVariable UUID bookingId) {
         boolean isCanceled = bookingService.cancelBooking(bookingId);
         if (isCanceled) {
             return ResponseEntity.status(HttpStatus.OK).body("Booking canceled successfully");

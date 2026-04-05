@@ -16,21 +16,11 @@ public class UserRequest {
 
     @NotBlank(message = "Firstname is required")
     @Size(
-            min = 3,
             max = 50,
-            message = "Firstname must be between 3 to 50 characters long"
+            message = "FullName should not exceed 50 characters"
     )
-    @Schema(example = "Kishor")
-    private String firstName;
-
-    @NotBlank(message = "Lastname is required")
-    @Size(
-            min = 3,
-            max = 50,
-            message = "Lastname must be between 3 to 50 characters long"
-    )
-    @Schema(example = "Pandey")
-    private String lastName;
+    @Schema(example = "Kishor Pandey")
+    private String fullName;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Email must be valid")

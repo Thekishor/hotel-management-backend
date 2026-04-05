@@ -11,11 +11,8 @@ public class UserMapper {
     }
 
     public static void mergeUserInfo(final User user, final ProfileUpdateRequest request) {
-        if (request.getFirstName() != null && !user.getFirstName().equals(request.getFirstName())) {
-            user.setFirstName(request.getFirstName());
-        }
-        if (request.getLastName() != null && !user.getLastName().equals(request.getLastName())) {
-            user.setLastName(request.getLastName());
+        if (request.getFullName() != null && !user.getFullName().equals(request.getFullName())) {
+            user.setFullName(request.getFullName());
         }
         if (request.getPhoneNumber() != null && !user.getPhoneNumber().equals(request.getPhoneNumber())) {
             user.setPhoneNumber(request.getPhoneNumber());
@@ -24,8 +21,7 @@ public class UserMapper {
 
     public static User mapUserRequestToUserEntity(UserRequest request) {
         return User.builder()
-                .firstName(request.getFirstName())
-                .lastName(request.getLastName())
+                .fullName(request.getFullName())
                 .email(request.getEmail())
                 .password(request.getPassword())
                 .phoneNumber(request.getPhoneNumber())
@@ -35,8 +31,7 @@ public class UserMapper {
     public static UserResponse mapUserEntityToUserResponse(User user) {
         return UserResponse.builder()
                 .id(user.getId())
-                .firstName(user.getFirstName())
-                .lastName(user.getLastName())
+                .fullName(user.getFullName())
                 .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .role(user.getRole())
@@ -46,8 +41,7 @@ public class UserMapper {
     public static UserResponse mapUserEntityToUserResponsePlusUserBookingAndRoom(User user) {
         UserResponse userResponse = UserResponse.builder()
                 .id(user.getId())
-                .firstName(user.getFirstName())
-                .lastName(user.getLastName())
+                .fullName(user.getFullName())
                 .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .role(user.getRole())

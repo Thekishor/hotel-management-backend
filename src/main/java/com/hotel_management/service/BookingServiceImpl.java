@@ -68,7 +68,7 @@ public class BookingServiceImpl implements BookingService {
                             .totalNumberOfGuest(savedBooking.getTotalNumberOfGuest())
                             .roomType(room.getRoomType())
                             .toEmail(user.getEmail())
-                            .firstName(user.getFirstName())
+                            .fullName(user.getFullName())
                             .price(room.getPrice())
                             .build()
             );

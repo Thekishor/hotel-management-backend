@@ -17,6 +17,6 @@ public class BookingMailResponse {
     private int totalNumberOfGuest;
     private String roomType;
     private String toEmail;
-    private String firstName;
+    private String fullName;
     private BigDecimal price;
 }

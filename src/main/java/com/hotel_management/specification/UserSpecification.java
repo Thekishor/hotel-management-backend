@@ -13,7 +13,7 @@ public class UserSpecification {
     private UserSpecification() {
     }
 
-    public static Specification<User> getSpecification(List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate) {
+    public static Specification<User> getSpecification(List<String> roles, String fullName, Date createdDate, Date lastModifiedDate) {
         return (root, query, criteriaBuilder) -> {
 
             List<Predicate> list = new ArrayList<>();
@@ -22,12 +22,8 @@ public class UserSpecification {
                 list.add(criteriaBuilder.equal(root.get("role"), roles));
             }
 
-            if (firstName != null && !firstName.isEmpty()) {
-                list.add(criteriaBuilder.equal(root.get("firstName"), firstName));
-            }
-
-            if (lastName != null && !lastName.isEmpty()) {
-                list.add(criteriaBuilder.equal(root.get("lastName"), lastName));
+            if (fullName != null && !fullName.isEmpty()) {
+                list.add(criteriaBuilder.equal(root.get("fullName"), fullName));
             }
 
             if (createdDate != null) {

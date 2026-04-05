@@ -25,7 +25,7 @@ public class UserController {
 
     private final UserService userService;
 
-    @GetMapping("/getAll")
+    @GetMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<List<UserResponse>> getAllUsers(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
@@ -33,8 +33,7 @@ public class UserController {
             @RequestParam(required = false, defaultValue = "id") String sortBy,
             @RequestParam(required = false, defaultValue = "ASC") String sortDir,
             @RequestParam(required = false) List<String> roles,
-            @RequestParam(required = false) String firstName,
-            @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) String fullName,
             @RequestParam(required = false) Date createdDate,
             @RequestParam(required = false) Date lastModifiedDate
     ) {
@@ -45,8 +44,7 @@ public class UserController {
         List<UserResponse> users = userService.getAllUsers(
                 PageRequest.of(pageNo - 1, pageSize, sort),
                 roles,
-                firstName,
-                lastName,
+                fullName,
                 createdDate,
                 lastModifiedDate
         );
@@ -56,7 +54,7 @@ public class UserController {
 
     @GetMapping("/{userId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable("userId") UUID userId) {
+    public ResponseEntity<UserResponse> getUserById(@PathVariable UUID userId) {
         UserResponse userResponse = userService.getUserById(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
@@ -86,7 +84,7 @@ public class UserController {
 
     @DeleteMapping("/{userId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<String> deleteUser(@PathVariable("userId") UUID userId) {
+    public ResponseEntity<String> deleteUser(@PathVariable UUID userId) {
         boolean isDeleted = userService.deleteUser(userId);
         if (isDeleted) {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).body("User Deleted Successfully");
@@ -103,7 +101,7 @@ public class UserController {
     }
 
     @GetMapping("/get-user-booking/{userId}")
-    public ResponseEntity<UserResponse> getUserBooking(@PathVariable("userId") UUID userId) {
+    public ResponseEntity<UserResponse> getUserBooking(@PathVariable UUID userId) {
         UserResponse userResponse = userService.getUserBookingHistory(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }

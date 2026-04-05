@@ -82,7 +82,7 @@ public class UserServiceImpl implements UserService {
         try {
             emailService.sendEmailVerification(
                     savedUser.getEmail(),
-                    savedUser.getFirstName(),
+                    savedUser.getFullName(),
                     userVerificationLink
             );
         } catch (MessagingException exception) {
@@ -136,10 +136,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<UserResponse> getAllUsers(
             Pageable pageable,
-            List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate
+            List<String> roles, String fullName, Date createdDate, Date lastModifiedDate
     ) {
         Specification<User> userSpecification = UserSpecification
-                .getSpecification(roles, firstName, lastName, createdDate, lastModifiedDate);
+                .getSpecification(roles, fullName, createdDate, lastModifiedDate);
         log.info("User information: {}", userSpecification);
         return userRepository.findAll(userSpecification, pageable).getContent()
                 .stream().map(UserMapper::mapUserEntityToUserResponse).toList();
@@ -267,7 +267,7 @@ public class UserServiceImpl implements UserService {
                 + savedPasswordResetToken.getToken();
         emailService.sendResetPasswordLink(
                 user.getEmail(),
-                user.getFirstName(),
+                user.getFullName(),
                 passwordRestLink
         );
     }

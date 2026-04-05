@@ -16,7 +16,7 @@ public interface UserService {
 
     AuthResponse loginUser(AuthRequest request);
 
-    List<UserResponse> getAllUsers(Pageable pageable, List<String> roles, String firstName, String lastName, Date createdDate, Date lastModifiedDate);
+    List<UserResponse> getAllUsers(Pageable pageable, List<String> roles, String fullName, Date createdDate, Date lastModifiedDate);
 
     UserResponse getUserBookingHistory(UUID userId);
 

@@ -64,8 +64,7 @@ class UserServiceImplTest {
         userList = List.of(
                 User.builder()
                         .id(UUID.fromString("cd1cd960-8ad0-46c8-b31d-86d79a6e4f27"))
-                        .firstName("Kishor")
-                        .lastName("Pandey")
+                        .fullName("Kishor Pandey")
                         .email("kishorpandey98@gmail.com")
                         .password(encryptedPassword)
                         .phoneNumber("9867543456")
@@ -73,8 +72,7 @@ class UserServiceImplTest {
                         .build(),
                 User.builder()
                         .id(UUID.fromString("10159238-2d6d-4202-9296-9f76ec54e089"))
-                        .firstName("Radha")
-                        .lastName("Karki")
+                        .fullName("Radha Karki")
                         .email("radhakarki98@gmail.com")
                         .password(encryptedPassword)
                         .phoneNumber("9865789098")
@@ -82,8 +80,7 @@ class UserServiceImplTest {
                         .build(),
                 User.builder()
                         .id(UUID.fromString("8a268678-d270-4984-9fdf-f33d1113e28b"))
-                        .firstName("Krishna")
-                        .lastName("Pandey")
+                        .fullName("Krishna Pandey")
                         .email("krishnapandey98@gmail.com")
                         .password(encryptedPassword)
                         .phoneNumber("9863245678")
@@ -95,8 +92,7 @@ class UserServiceImplTest {
         userResponseList = List.of(
                 UserResponse.builder()
                         .id(UUID.fromString("cd1cd960-8ad0-46c8-b31d-86d79a6e4f27"))
-                        .firstName("Kishor")
-                        .lastName("Pandey")
+                        .fullName("Kishor Pandey")
                         .email("kishorpandey98@gmail.com")
                         .phoneNumber("9867543456")
                         .role(List.of("ROLE_ADMIN"))
@@ -104,8 +100,7 @@ class UserServiceImplTest {
                         .build(),
                 UserResponse.builder()
                         .id(UUID.fromString("10159238-2d6d-4202-9296-9f76ec54e089"))
-                        .firstName("Radha")
-                        .lastName("Karki")
+                        .fullName("Radha Karki")
                         .email("radhakarki98@gmail.com")
                         .phoneNumber("9865789098")
                         .role(List.of("ROLE_USER"))
@@ -113,8 +108,7 @@ class UserServiceImplTest {
                         .build(),
                 UserResponse.builder()
                         .id(UUID.fromString("8a268678-d270-4984-9fdf-f33d1113e28b"))
-                        .firstName("Krishna")
-                        .lastName("Pandey")
+                        .fullName("Krishna Pandey")
                         .email("krishnapandey98@gmail.com")
                         .phoneNumber("9863245678")
                         .role(List.of("ROLE_USER"))
@@ -124,8 +118,7 @@ class UserServiceImplTest {
 
         // user request
         userRequest = UserRequest.builder()
-                .firstName("Kishor")
-                .lastName("Pandey")
+                .fullName("Kishor Pandey")
                 .email("kishorpandey98@gmail.com")
                 .password("Kishor@2233#")
                 .phoneNumber("9867543456")
@@ -134,8 +127,7 @@ class UserServiceImplTest {
         //saved user
         savedUser = User.builder()
                 .id(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"))
-                .firstName("Kishor")
-                .lastName("Pandey")
+                .fullName("Kishor Pandey")
                 .email("kishorpandey98@gmail.com")
                 .password(encryptedPassword)
                 .phoneNumber("9867543456")
@@ -144,8 +136,7 @@ class UserServiceImplTest {
         //user response
         userResponse = UserResponse.builder()
                 .id(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"))
-                .firstName("Kishor")
-                .lastName("Pandey")
+                .fullName("Kishor Pandey")
                 .email("kishorpandey98@gmail.com")
                 .phoneNumber("9867543456")
                 .role(List.of("ROLE_USER"))
@@ -192,8 +183,7 @@ class UserServiceImplTest {
 
             //Then
             assertNotNull(userResponse);
-            assertEquals("Kishor", userResponse.getFirstName());
-            assertEquals("Pandey", userResponse.getLastName());
+            assertEquals("Kishor Pandey", userResponse.getFullName());
             assertEquals(encryptedPassword, savedUser.getPassword());
             assertEquals(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"), userResponse.getId());
 
@@ -222,18 +212,16 @@ class UserServiceImplTest {
             );
 
             userResponseList = userService.getAllUsers(pageable,
-                    List.of("ROLE_USER"), "", "Pandey", null, null);
+                    List.of("ROLE_USER"), "Kishor Pandey", null, null);
 
             //then
             assertNotNull(userResponseList);
             assertEquals(3, userResponseList.size());
-            assertEquals("Kishor", userResponseList.get(0).getFirstName());
-            assertEquals("Pandey", userResponseList.get(0).getLastName());
+            assertEquals("Kishor Pandey", userResponseList.get(0).getFullName());
             assertEquals(List.of("ROLE_ADMIN"), userResponseList.get(0).getRole());
-            assertEquals("Radha", userResponseList.get(1).getFirstName());
-            assertEquals("Karki", userResponseList.get(1).getLastName());
+            assertEquals("Radha Karki", userResponseList.get(1).getFullName());
             assertEquals(List.of("ROLE_USER"), userResponseList.get(1).getRole());
-            assertEquals("Krishna", userResponseList.get(2).getFirstName());
+            assertEquals("Krishna Pandey", userResponseList.get(2).getFullName());
             assertNotEquals(List.of("ROLE_ADMIN"), userResponseList.get(2).getRole());
             assertNotEquals(List.of("ROLE_USER"), userResponseList.get(0).getRole());
             assertNotEquals(UUID.fromString("cd1cd960-8ad0-46c8-b31d-86d79a6e4f27"), userResponseList.get(2).getId());

@@ -9,7 +9,6 @@ import lombok.*;
 @Builder
 public class ProfileUpdateRequest {
 
-    private String firstName;
-    private String lastName;
+    private String fullName;
     private String phoneNumber;
 }
