@@ -12,13 +12,12 @@ import com.hotel_management.mapper.BookingMapper;
 import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.repository.UserRepository;
+import com.hotel_management.utils.TokenGenerator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,10 +30,6 @@ public class BookingServiceImpl implements BookingService {
     private final RoomService roomService;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
-    private static final SecureRandom secureRandom = new SecureRandom();
-
-    @Value("${app.security.alphanumeric.string}")
-    private String alphanumeric;
 
     @Override
     @Transactional
@@ -57,7 +52,7 @@ public class BookingServiceImpl implements BookingService {
             Booking booking = BookingMapper.mapBookingRequestToBooking(request);
             booking.setRoom(room);
             booking.setUser(user);
-            final String confirmationCode = generateRandomConfirmationCode(16);
+            final String confirmationCode = TokenGenerator.generateRandomConfirmationCode();
             booking.setBookingConfirmationCode(confirmationCode);
             Booking savedBooking = bookingRepository.save(booking);
             emailService.sendBookingInformation(
@@ -76,16 +71,6 @@ public class BookingServiceImpl implements BookingService {
         } catch (Exception exception) {
             throw new IllegalArgumentException(exception.getMessage());
         }
-    }
-
-    public String generateRandomConfirmationCode(int length) {
-        StringBuilder stringBuilder = new StringBuilder();
-        for (int i = 0; i < length; i++) {
-            int randomIndex = secureRandom.nextInt(alphanumeric.length());
-            char randomChar = alphanumeric.charAt(randomIndex);
-            stringBuilder.append(randomChar);
-        }
-        return stringBuilder.toString();
     }
 
     @Override

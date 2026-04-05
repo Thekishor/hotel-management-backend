@@ -14,7 +14,7 @@ import lombok.*;
 @Builder
 public class UserRequest {
 
-    @NotBlank(message = "Firstname is required")
+    @NotBlank(message = "FullName is required")
     @Size(
             max = 50,
             message = "FullName should not exceed 50 characters"

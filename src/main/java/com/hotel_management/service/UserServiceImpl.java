@@ -16,6 +16,7 @@ import com.hotel_management.repository.VerificationTokenRepository;
 import com.hotel_management.security.CustomUserDetails;
 import com.hotel_management.security.CustomUserDetailsService;
 import com.hotel_management.specification.UserSpecification;
+import com.hotel_management.utils.TokenGenerator;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -71,19 +72,19 @@ public class UserServiceImpl implements UserService {
     }
 
     private void saveVerificationToken(User savedUser) {
+        final String token = TokenGenerator.generateToken();
         VerificationToken verificationToken = VerificationToken.builder()
                 .user(savedUser)
-                .activationToken(UUID.randomUUID().toString())
+                .activationToken(token)
                 .activationTokenExpiry(LocalDateTime.now().plusHours(1))
                 .build();
-        VerificationToken savedToken = verificationTokenRepository.save(verificationToken);
-        log.info("User verification information: {}", savedToken);
-        String userVerificationLink = url + "/activate?token=" + savedToken.getActivationToken();
+        verificationTokenRepository.save(verificationToken);
+        String emailVerificationLink = url + "/verify-email?token=" + token;
         try {
             emailService.sendEmailVerification(
                     savedUser.getEmail(),
                     savedUser.getFullName(),
-                    userVerificationLink
+                    emailVerificationLink
             );
         } catch (MessagingException exception) {
             log.error(exception.getMessage());
@@ -253,12 +254,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void generateResetPasswordToken(String email) {
+        final String token = TokenGenerator.generateToken();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         PasswordResetToken passwordResetToken = PasswordResetToken.builder()
                 .user(user)
-                .token(UUID.randomUUID().toString())
+                .token(token)
                 .tokenExpiry(LocalDateTime.now().plusHours(1))
                 .build();
         PasswordResetToken savedPasswordResetToken =

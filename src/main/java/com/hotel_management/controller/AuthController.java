@@ -32,7 +32,7 @@ public class AuthController {
         ), HttpStatus.CREATED);
     }
 
-    @GetMapping("/activate")
+    @GetMapping("/verify-email")
     public ResponseEntity<String> activateProfile(@RequestParam("token") String token) {
         boolean isActivated = userService.activatedProfile(token);
         if (isActivated) {

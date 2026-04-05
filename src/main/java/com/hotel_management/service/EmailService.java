@@ -34,7 +34,7 @@ public class EmailService {
     public void sendEmailVerification(
             String toEmail,
             String fullName,
-            String verificationLink
+            String emailVerificationLink
     ) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message);
@@ -44,7 +44,7 @@ public class EmailService {
 
         Map<String, Object> variable = new HashMap<>();
         variable.put(NAME, fullName);
-        variable.put("verificationLink", verificationLink);
+        variable.put("verificationLink", emailVerificationLink);
 
         Context context = new Context();
         context.setVariables(variable);
