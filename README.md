@@ -9,7 +9,7 @@
 - Backend: Java 21, Spring Boot, Spring Security, JWT
 - Security: JWT, Access Toke, Refresh Token, Role-Based Access Control, Rate limit with bucket4j + redis
 - Email: JavaMail (Brevo SMTP), thymeleaf
-- Database: Postgresql, Redis
+- Database: PostgreSQL, Redis
 - Build Tool: Maven, Open Api Swagger for documentation
 - Spring Jpa Pagination, Sorting and Filtering with Specification
 - Docker: Docker compose for postgres and redis

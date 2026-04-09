@@ -44,7 +44,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                     {
                        "status": %s,
                        "error": "Too Many Requests",
-                       "message": "You have exhausted your API Request Quota",
+                       "message": "Too many requests. Please wait a moment and try again.",
                        "retryAfterSeconds": %s
                     }
                     """.formatted(HttpStatus.TOO_MANY_REQUESTS.value(), waitForRefill);

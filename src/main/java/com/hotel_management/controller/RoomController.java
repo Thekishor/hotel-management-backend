@@ -38,6 +38,7 @@ public class RoomController {
         return ResponseEntity.status(HttpStatus.CREATED).body(roomResponse);
     }
 
+    @ModelAttribute
     @GetMapping("/all")
     public ResponseEntity<List<RoomResponse>> getAllRooms(
             @RequestParam(required = false, defaultValue = "1") int pageNo,

@@ -28,11 +28,6 @@ public class UserRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(
-            min = 6,
-            max = 20,
-            message = "Password must be between 6 to 20 characters"
-    )
     @Pattern(
             regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*\\W).{6,20}$",
             message = "Password must include uppercase, lowercase, number, " +
@@ -41,12 +36,11 @@ public class UserRequest {
     @Schema(example = "Kishor65473@@##")
     private String password;
 
-    @NotBlank(message = "PhoneNumber is required")
-    @Size(min = 10, max = 10, message = "Phone number must be exactly 10 digits")
+    @NotBlank(message = "Phone number is required")
     @Pattern(
-            regexp = "^9(7[012456]|8[0124568])\\d{7}$",
-            message = "Invalid phone number"
+            regexp = "^9[78]\\d{8}$",
+            message = "Phone number must be start with 97 or 98 and be exactly 10 digits"
     )
-    @Schema(example = "+977 9867234567")
+    @Schema(example = "9867234567")
     private String phoneNumber;
 }

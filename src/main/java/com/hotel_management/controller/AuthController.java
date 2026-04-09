@@ -7,10 +7,13 @@ import com.hotel_management.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 
@@ -32,7 +35,7 @@ public class AuthController {
         ), HttpStatus.CREATED);
     }
 
-    @GetMapping("/verify-email")
+    @GetMapping("/verifyEmail")
     public ResponseEntity<String> activateProfile(@RequestParam("token") String token) {
         boolean isActivated = userService.activatedProfile(token);
         if (isActivated) {
@@ -44,9 +47,19 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest authRequest) {
+    public ResponseEntity<Object> login(@Valid @RequestBody AuthRequest authRequest) {
         AuthResponse authResponse = userService.loginUser(authRequest);
-        return ResponseEntity.status(HttpStatus.OK).body(authResponse);
+
+        //add refresh token inside http cookie only
+        ResponseCookie responseCookie = ResponseCookie.from("refreshToken", authResponse.getRefreshToken())
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(Duration.ofDays(2))
+                .sameSite("Strict")
+                .build();
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, responseCookie.toString())
+                .body(authResponse.getAccessToken());
     }
 
     @PostMapping("/refresh")

@@ -79,7 +79,7 @@ public class UserServiceImpl implements UserService {
                 .activationTokenExpiry(LocalDateTime.now().plusHours(1))
                 .build();
         verificationTokenRepository.save(verificationToken);
-        String emailVerificationLink = url + "/verify-email?token=" + token;
+        String emailVerificationLink = url + "/verifyEmail?token=" + token;
         try {
             emailService.sendEmailVerification(
                     savedUser.getEmail(),

@@ -3,12 +3,15 @@ package com.hotel_management.controller;
 import com.hotel_management.dto.request.ChangedPasswordRequest;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -60,9 +63,18 @@ public class UserController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<String> logout() {
+    public ResponseEntity<String> logout(HttpServletResponse response) {
         userService.logout();
-        return ResponseEntity.ok("You have been signed out");
+        ResponseCookie responseCookie = ResponseCookie.from("refreshToken", "")
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Strict")
+                .build();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, responseCookie.toString())
+                .body("Logged out successfully");
     }
 
     @GetMapping("/isEmailVerified")
@@ -94,13 +106,13 @@ public class UserController {
         }
     }
 
-    @GetMapping("/get-logged-in-profile-info")
+    @GetMapping("/getLoggedInProfile")
     public ResponseEntity<UserResponse> getLoggedInProfileInfo() {
         UserResponse userResponse = userService.getLoggedInUser();
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
 
-    @GetMapping("/get-user-booking/{userId}")
+    @GetMapping("/getUserBooking/{userId}")
     public ResponseEntity<UserResponse> getUserBooking(@PathVariable UUID userId) {
         UserResponse userResponse = userService.getUserBookingHistory(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
