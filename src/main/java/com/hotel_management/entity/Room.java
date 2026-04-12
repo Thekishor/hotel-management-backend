@@ -4,6 +4,7 @@ import com.hotel_management.auditing.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.envers.Audited;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import java.util.List;
 @Getter
 @Setter
 @SuperBuilder
+@Audited
 public class Room extends BaseEntity {
 
     @Id

@@ -4,6 +4,7 @@ import com.hotel_management.auditing.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @SuperBuilder
+@Audited
 public class User extends BaseEntity {
 
     @Id

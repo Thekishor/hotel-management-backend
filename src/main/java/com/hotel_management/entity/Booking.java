@@ -4,6 +4,7 @@ import com.hotel_management.auditing.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.envers.Audited;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @SuperBuilder
+@Audited
 public class Booking extends BaseEntity {
 
     @Id
