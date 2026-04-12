@@ -1,8 +1,10 @@
 package com.hotel_management.constant;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
+@AllArgsConstructor
 public enum EmailTemplates {
 
     VERIFICATION_EVENT("verification-event.html", "Email Verification"),
@@ -11,9 +13,4 @@ public enum EmailTemplates {
 
     private final String template;
     private final String subject;
-
-    EmailTemplates(String template, String subject) {
-        this.template = template;
-        this.subject = subject;
-    }
 }

@@ -1,9 +1,9 @@
 services:
   postgres:
-    image: postgres:17
+    image: postgres:latest
     container_name: hm_postgres_db
     ports:
-      - "5433:5432"
+      - "5432:5432"
     networks:
       - hotel-management
     environment:
@@ -15,7 +15,7 @@ services:
     restart: always
 
   redis:
-    image: redis
+    image: redis:latest
     container_name: hm_redis_db
     ports:
       - "6379:6379"

@@ -33,7 +33,7 @@ public class BookingController {
         return ResponseEntity.status(HttpStatus.OK).body(confirmationCode);
     }
 
-    @GetMapping("/all")
+    @GetMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<List<BookingResponse>> getAllBooking(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
@@ -52,15 +52,15 @@ public class BookingController {
         return ResponseEntity.status(HttpStatus.OK).body(allBookings);
     }
 
-    @GetMapping("/get-by-confirmation-code/{confirmationCode}")
+    @GetMapping("/get-booking-by-confirmation-code/{confirmation}")
     public ResponseEntity<BookingResponse> getBookingByConfirmationCode(
-            @PathVariable String confirmationCode
+            @PathVariable String confirmation
     ) {
-        BookingResponse booking = bookingService.findBookingByConfirmationCode(confirmationCode);
+        BookingResponse booking = bookingService.findBookingByConfirmationCode(confirmation);
         return ResponseEntity.status(HttpStatus.OK).body(booking);
     }
 
-    @DeleteMapping("/cancel/{bookingId}")
+    @DeleteMapping("/cancel-booking/{bookingId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<?> deleteBooking(@PathVariable UUID bookingId) {
         boolean isCanceled = bookingService.cancelBooking(bookingId);

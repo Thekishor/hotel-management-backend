@@ -1,5 +1,6 @@
 package com.hotel_management.service;
 
+import com.hotel_management.dto.request.ProfileUpdateRequest;
 import com.hotel_management.dto.request.UserRequest;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.entity.User;
@@ -240,10 +241,71 @@ class UserServiceImplTest {
                     .thenReturn(Optional.of(savedUser));
             boolean isDeleted = userService.deleteUser(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"));
 
-            assertEquals(isDeleted, true);
+            assertTrue(isDeleted);
 
             verify(userRepository, times(1)).findById(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"));
         }
-    }
 
+        @Test
+        @DisplayName("Get user by id")
+        void shouldReturnUserSuccessfully() {
+            when(userRepository.findById(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8")))
+                    .thenReturn(Optional.of(savedUser));
+            userResponse = userService
+                    .getUserById(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"));
+
+            assertNotNull(userResponse);
+            assertEquals("Kishor Pandey", userResponse.getFullName());
+            assertNotEquals(UUID.fromString("8a268678-d270-4984-9fdf-f33d1113e28b"), userResponse.getId());
+            assertNotEquals("radhakarki98@gmail.com", userResponse.getEmail());
+            assertEquals("kishorpandey98@gmail.com", userResponse.getEmail());
+
+            verify(userRepository, times(1))
+                    .findById(UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8"));
+        }
+
+        @Test
+        @DisplayName("Update user information")
+        void shouldReturnUpdatedUserSuccessfully() {
+
+            UUID userId = UUID.fromString("7745c36f-c826-4a74-9ef9-c27f5ec891b8");
+            //given
+            ProfileUpdateRequest request = new ProfileUpdateRequest();
+            request.setFullName("Radhika Karki");
+            request.setPhoneNumber("9876345231");
+
+            when(userRepository.findById(userId))
+                    .thenReturn(Optional.of(savedUser));
+            when(userRepository.save(any(User.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            //when
+            userService.updateProfileInfo(request, userId);
+
+            //then
+            assertEquals(savedUser.getFullName(), request.getFullName());
+            assertEquals(savedUser.getPhoneNumber(), request.getPhoneNumber());
+            assertNotEquals("Kishor Pandey", savedUser.getFullName());
+            assertNotNull(savedUser);
+
+            verify(userRepository, times(1)).findById(userId);
+            verify(userRepository, times(1)).save(savedUser);
+        }
+
+        @Test
+        @DisplayName("When user not found with id")
+        void shouldThrowExceptionWhenUserNotFound() {
+            UUID userId = UUID.fromString("cd1cd990-8ad0-46c8-b13d-86d79a6e4f27");
+
+            when(userRepository.findById(userId))
+                    .thenReturn(Optional.empty());
+
+            assertThrows(BusinessException.class, () -> {
+                userService.updateProfileInfo(new ProfileUpdateRequest(), userId);
+            });
+
+            verify(userRepository, times(1)).findById(userId);
+            verify(userRepository, never()).save(any());
+        }
+    }
 }

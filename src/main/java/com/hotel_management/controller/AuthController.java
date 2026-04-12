@@ -35,7 +35,7 @@ public class AuthController {
         ), HttpStatus.CREATED);
     }
 
-    @GetMapping("/verifyEmail")
+    @GetMapping("/verify-email")
     public ResponseEntity<String> activateProfile(@RequestParam("token") String token) {
         boolean isActivated = userService.activatedProfile(token);
         if (isActivated) {
@@ -47,7 +47,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Object> login(@Valid @RequestBody AuthRequest authRequest) {
+    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody AuthRequest authRequest) {
         AuthResponse authResponse = userService.loginUser(authRequest);
 
         //add refresh token inside http cookie only
@@ -59,7 +59,10 @@ public class AuthController {
                 .sameSite("Strict")
                 .build();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, responseCookie.toString())
-                .body(authResponse.getAccessToken());
+                .body(Map.of(
+                        "token", authResponse.getAccessToken(),
+                        "user", authResponse.getUserResponse()
+                ));
     }
 
     @PostMapping("/refresh")
@@ -67,7 +70,7 @@ public class AuthController {
         return ResponseEntity.ok(userService.refreshToken(refreshRequest));
     }
 
-    @PostMapping("/resetPassword")
+    @PostMapping("/reset-password")
     public ResponseEntity<Map<String, String>> resetPassword(
             @Valid @RequestBody ResetPasswordModel resetPasswordModel
     ) {
@@ -77,7 +80,7 @@ public class AuthController {
         ), HttpStatus.OK);
     }
 
-    @PostMapping("/savePassword")
+    @PostMapping("/save-password")
     public ResponseEntity<Map<String, String>> savePassword(
             @RequestParam("token") String token,
             @Valid @RequestBody ResetPasswordRequest resetPasswordRequest

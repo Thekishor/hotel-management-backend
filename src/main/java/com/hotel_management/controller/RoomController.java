@@ -30,16 +30,15 @@ public class RoomController {
     @PostMapping("/add")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoomResponse> addNewRoom(
-            @Valid @RequestPart("room") String roomInfo,
+            @Valid @RequestPart("room") RoomRequest roomRequest,
             @RequestPart("file") MultipartFile file
-    ) throws JsonProcessingException {
-        RoomRequest request = mapper.readValue(roomInfo, RoomRequest.class);
-        RoomResponse roomResponse = roomService.addRoom(request, file);
+    ) {
+        RoomResponse roomResponse = roomService.addRoom(roomRequest, file);
         return ResponseEntity.status(HttpStatus.CREATED).body(roomResponse);
     }
 
     @ModelAttribute
-    @GetMapping("/all")
+    @GetMapping
     public ResponseEntity<List<RoomResponse>> getAllRooms(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "5") int pageSize,
@@ -89,7 +88,7 @@ public class RoomController {
         return ResponseEntity.status(HttpStatus.OK).body(availableRoomsByDateAndType);
     }
 
-    @PutMapping("/update/{roomId}")
+    @PutMapping("/update-room/{roomId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoomResponse> updateRoom(
             @PathVariable Long roomId,
@@ -101,7 +100,7 @@ public class RoomController {
         return ResponseEntity.status(HttpStatus.OK).body(roomResponse);
     }
 
-    @DeleteMapping("/delete/{roomId}")
+    @DeleteMapping("/delete-room/{roomId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<?> deleteRoom(@PathVariable Long roomId) {
         roomService.deleteRoom(roomId);

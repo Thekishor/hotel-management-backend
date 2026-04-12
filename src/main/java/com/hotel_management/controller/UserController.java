@@ -77,7 +77,7 @@ public class UserController {
                 .body("Logged out successfully");
     }
 
-    @GetMapping("/isEmailVerified")
+    @GetMapping("/is-email-verified")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<List<UserResponse>> getEmailVerifiedUser(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
@@ -88,7 +88,7 @@ public class UserController {
         return new ResponseEntity<>(emailVerified, HttpStatus.OK);
     }
 
-    @PostMapping("/changePassword")
+    @PostMapping("/change-password")
     public ResponseEntity<String> changePassword(@Valid @RequestBody final ChangedPasswordRequest request) {
         userService.changePassword(request);
         return new ResponseEntity<>("Password changed successfully", HttpStatus.OK);
@@ -106,13 +106,13 @@ public class UserController {
         }
     }
 
-    @GetMapping("/getLoggedInProfile")
+    @GetMapping("/get-logged-in-profile")
     public ResponseEntity<UserResponse> getLoggedInProfileInfo() {
         UserResponse userResponse = userService.getLoggedInUser();
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
 
-    @GetMapping("/getUserBooking/{userId}")
+    @GetMapping("/get-user-booking/{userId}")
     public ResponseEntity<UserResponse> getUserBooking(@PathVariable UUID userId) {
         UserResponse userResponse = userService.getUserBookingHistory(userId);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);

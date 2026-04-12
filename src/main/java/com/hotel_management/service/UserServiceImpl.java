@@ -79,7 +79,7 @@ public class UserServiceImpl implements UserService {
                 .activationTokenExpiry(LocalDateTime.now().plusHours(1))
                 .build();
         verificationTokenRepository.save(verificationToken);
-        String emailVerificationLink = url + "/verifyEmail?token=" + token;
+        String emailVerificationLink = url + "/verify-email?token=" + token;
         try {
             emailService.sendEmailVerification(
                     savedUser.getEmail(),
@@ -130,7 +130,11 @@ public class UserServiceImpl implements UserService {
         return AuthResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
-                .tokenType(TOKEN_TYPE)
+                .userResponse(UserResponse.builder()
+                        .id(user.getId())
+                        .fullName(user.getFullName())
+                        .email(user.getEmail())
+                        .build())
                 .build();
     }
 
@@ -187,7 +191,6 @@ public class UserServiceImpl implements UserService {
         return AuthResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshRequest.getRefreshToken())
-                .tokenType(TOKEN_TYPE)
                 .build();
     }
 
@@ -265,7 +268,7 @@ public class UserServiceImpl implements UserService {
                 .build();
         PasswordResetToken savedPasswordResetToken =
                 passwordResetTokenRepository.save(passwordResetToken);
-        String passwordRestLink = url + "/savePassword?token="
+        String passwordRestLink = url + "/save-password?token="
                 + savedPasswordResetToken.getToken();
         emailService.sendResetPasswordLink(
                 user.getEmail(),
