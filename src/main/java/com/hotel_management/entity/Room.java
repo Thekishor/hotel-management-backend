@@ -30,7 +30,11 @@ public class Room extends BaseEntity {
     @Column(name = "room_price")
     private BigDecimal price;
 
+    @Column(name = "image_url")
     private String imgUrl;
+
+    @Column(name = "public_id")
+    private String publicId;
 
     @Column(name = "room_description")
     private String description;

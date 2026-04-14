@@ -1,10 +1,13 @@
 package com.hotel_management.service;
 
+import com.hotel_management.dto.response.ImageResponse;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 public interface FileService {
 
-    String uploadFile(MultipartFile file);
+    ImageResponse uploadFile(MultipartFile file);
 
-    boolean deleteFile(String imgUrl);
+    void deleteFile(String imgUrl) throws IOException;
 }

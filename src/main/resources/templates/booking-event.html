@@ -4,40 +4,41 @@
     <title>Verification</title>
 </head>
 <body>
-<div style="font-family: Arial, sans-serif;">
+<div style="max-width:600px; margin:0 auto; padding:30px; background:#f9f9f9; border-radius:8px; font-family:Arial,sans-serif;">
     <h3 style="color:#333;">Booking Confirmation</h3>
     <p>Dear: <span th:text="${fullName}"></span></p>
-    <p>Thank you for booking. We are looking forward to your visit</p>
+    <p>Thank you for booking. We are looking forward to your visit.</p>
     <p>Your booking details are as follows:</p>
     <h4>Confirmation Code: <span th:text="${confirmationCode}"></span></h4>
     <table>
-        <thead></thead>
         <tbody>
         <tr>
             <td>Check in</td>
-            <td th:text="${checkInDate}"></td>
+            <td style="padding: 2px 50px;" th:text="${checkInDate}"></td>
         </tr>
         <tr>
             <td>Check out</td>
-            <td th:text="${checkOutDate}"></td>
+            <td style="padding: 2px 50px;" th:text="${checkOutDate}"></td>
         </tr>
         <tr>
             <td>Room</td>
-            <td th:text="${roomName}"></td>
+            <td style="padding: 2px 50px;" th:text="${roomName}"></td>
         </tr>
         <tr>
             <td>No of Guests</td>
-            <td th:text="${guestCount}"></td>
+            <td style="padding: 2px 50px;" th:text="${guestCount}"></td>
         </tr>
         <tr>
             <td>Total</td>
-            <td th:text="${#strings.format('$%.2f', totalPrice)}"></td>
+            <td style="padding: 2px 50px;" th:text="${#strings.format('$%.2f', totalPrice)}"></td>
         </tr>
         </tbody>
     </table>
     <p>If you have any questions please don't hesitate to contact us.</p>
-    <p>We hope you enjoy your stay with us</p>
-    <h4>Regards, Kishor Pandey</h4>
+    <p>We hope you enjoy your stay with us.</p>
+    <div style="text-align: center; margin-top: 40px">
+        <p>Regards, Kishor Pandey</p>
+    </div>
 </div>
 </body>
 </html>

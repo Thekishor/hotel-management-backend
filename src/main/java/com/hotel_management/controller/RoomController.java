@@ -1,7 +1,5 @@
 package com.hotel_management.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hotel_management.dto.request.RoomRequest;
 import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.service.RoomService;
@@ -25,7 +23,6 @@ import java.util.List;
 public class RoomController {
 
     private final RoomService roomService;
-    private final ObjectMapper mapper;
 
     @PostMapping("/add")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
@@ -92,11 +89,10 @@ public class RoomController {
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<RoomResponse> updateRoom(
             @PathVariable Long roomId,
-            @Valid @RequestPart("room") String roomInfo,
+            @Valid @RequestPart("room") RoomRequest roomRequest,
             @RequestPart("file") MultipartFile file
-    ) throws JsonProcessingException {
-        RoomRequest request = mapper.readValue(roomInfo, RoomRequest.class);
-        RoomResponse roomResponse = roomService.updateRoom(roomId, request, file);
+    ) {
+        RoomResponse roomResponse = roomService.updateRoom(roomId, roomRequest, file);
         return ResponseEntity.status(HttpStatus.OK).body(roomResponse);
     }
 

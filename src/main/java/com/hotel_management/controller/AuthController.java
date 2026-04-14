@@ -51,7 +51,8 @@ public class AuthController {
         AuthResponse authResponse = userService.loginUser(authRequest);
 
         //add refresh token inside http cookie only
-        ResponseCookie responseCookie = ResponseCookie.from("refreshToken", authResponse.getRefreshToken())
+        ResponseCookie responseCookie = ResponseCookie
+                .from("refreshToken", authResponse.getRefreshToken())
                 .httpOnly(true)
                 .secure(true)
                 .path("/")

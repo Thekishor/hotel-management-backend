@@ -24,6 +24,8 @@ public interface UserService {
 
     UserResponse getUserById(UUID userId);
 
+    UserResponse findByEmail(String email);
+
     UserResponse getLoggedInUser();
 
     AuthResponse refreshToken(RefreshRequest refreshRequest);

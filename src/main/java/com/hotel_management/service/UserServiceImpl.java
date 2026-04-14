@@ -134,6 +134,7 @@ public class UserServiceImpl implements UserService {
                         .id(user.getId())
                         .fullName(user.getFullName())
                         .email(user.getEmail())
+                        .role(user.getRole())
                         .build())
                 .build();
     }
@@ -175,6 +176,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public UserResponse findByEmail(String email) {
+        return UserMapper.mapUserEntityToUserResponse(
+                userRepository.findByEmail(email).orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND))
+        );
+    }
+
+    @Override
     public UserResponse getLoggedInUser() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
@@ -188,9 +196,12 @@ public class UserServiceImpl implements UserService {
     public AuthResponse refreshToken(RefreshRequest refreshRequest) {
         final String accessToken =
                 jwtService.refreshAccessToken(refreshRequest.getRefreshToken());
+        String email = jwtService.extractUserName(accessToken);
+        UserResponse userResponse = findByEmail(email);
         return AuthResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshRequest.getRefreshToken())
+                .userResponse(userResponse)
                 .build();
     }
 

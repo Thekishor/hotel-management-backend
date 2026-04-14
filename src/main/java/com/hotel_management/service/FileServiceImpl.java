@@ -1,69 +1,68 @@
 package com.hotel_management.service;
 
+import com.cloudinary.Cloudinary;
+import com.hotel_management.dto.response.ImageResponse;
 import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
-import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectResponse;
 
 import java.io.IOException;
-import java.util.UUID;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
 
-    private final S3Client s3Client;
+    public static final long MAX_FILE_SIZE = 5242880; // (5 * 1024 * 1024) = 5MB
 
-    @Value("${aws.bucket.name}")
-    private String bucketName;
+    private final Cloudinary cloudinary;
 
     @Override
-    public String uploadFile(MultipartFile file) {
+    public ImageResponse uploadFile(MultipartFile file) {
+
+        if (file.isEmpty()) {
+            throw new BusinessException(ErrorCode.FILE_EMPTY);
+        }
+
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new BusinessException(ErrorCode.FILE_TOO_LARGE);
+        }
+
         String originalFilename = file.getOriginalFilename();
         if (originalFilename == null || !originalFilename.contains(".")) {
             throw new BusinessException(ErrorCode.INVALID_FILE);
         }
-        String fileNameExtension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
-        String key = UUID.randomUUID().toString() + "." + fileNameExtension;
+
         try {
-            PutObjectRequest request = PutObjectRequest
-                    .builder()
-                    .bucket(bucketName)
-                    .key(key)
-                    .contentType(file.getContentType())
+            Map uploadedFile = cloudinary.uploader()
+                    .upload(originalFilename.getBytes(), Map.of("folder", "rooms_hotel"));
+            final String public_id = (String) uploadedFile.get("public_id");
+            final String secure_url = (String) uploadedFile.get("secure_url");
+            return ImageResponse.builder()
+                    .secureUrl(secure_url)
+                    .publicId(public_id)
                     .build();
-            PutObjectResponse response =
-                    s3Client.putObject(request, RequestBody.fromBytes(file.getBytes()));
-            if (response.sdkHttpResponse().isSuccessful()) {
-                return "https://" + bucketName + ".s3.amazonaws.com/" + key;
-            } else {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                        "An error occurred while uploading the image");
-            }
-        } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    exception.getMessage());
+        } catch (IOException e) {
+            throw new BusinessException(ErrorCode.FILE_UPLOAD_FAILED);
         }
     }
 
     @Override
-    public boolean deleteFile(String imgUrl) {
-        String fileName = imgUrl.substring(imgUrl.lastIndexOf("/") + 1);
-        DeleteObjectRequest deleteObjectRequest = DeleteObjectRequest
-                .builder()
-                .bucket(bucketName)
-                .key(fileName)
-                .build();
-        s3Client.deleteObject(deleteObjectRequest);
-        return true;
+    public void deleteFile(String publicId) {
+        Map result = null;
+        try {
+            result = cloudinary.uploader()
+                    .destroy(publicId, Map.of("folder", "rooms_hotel"));
+            log.info(result.toString());
+        } catch (IOException e) {
+            log.error(e.getMessage());
+            throw new BusinessException(ErrorCode.FILE_DELETE_FAILED);
+        }
     }
 }

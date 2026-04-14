@@ -1,9 +1,11 @@
 package com.hotel_management.exception;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
 @Getter
+@AllArgsConstructor
 public enum ErrorCode {
 
     USER_NOT_FOUND("USER_NOT_FOUND", "No account found with this email.", HttpStatus.NOT_FOUND),
@@ -27,19 +29,13 @@ public enum ErrorCode {
     PASSWORD_RESET_TOKEN("PASSWORD_RESET_TOKEN", "Password Reset token should not be null or empty.", HttpStatus.BAD_REQUEST),
     BLACKLIST_TOKEN("BLACKLIST_TOKEN", "Token is blacklisted.", HttpStatus.BAD_REQUEST),
     INACTIVE_ACCOUNT("INACTIVE_ACCOUNT", "Account is inactive.", HttpStatus.BAD_REQUEST),
-    EMAIL_UNVERIFIED("EMAIL_UNVERIFIED", "Email not verified.", HttpStatus.BAD_REQUEST);
+    EMAIL_UNVERIFIED("EMAIL_UNVERIFIED", "Email not verified.", HttpStatus.BAD_REQUEST),
+    FILE_UPLOAD_FAILED("FILE_UPLOAD_FAILED", "Failed to upload file", HttpStatus.INTERNAL_SERVER_ERROR),
+    FILE_EMPTY("FILE_EMPTY", "File is empty", HttpStatus.BAD_REQUEST),
+    FILE_TOO_LARGE("FILE_TOO_LARGE", "File size exceeded", HttpStatus.PAYLOAD_TOO_LARGE),
+    FILE_DELETE_FAILED("FILE_DELETE_FAILED", "Failed to delete file", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final String code;
     private final String defaultMessage;
     private final HttpStatus status;
-
-    ErrorCode(
-            final String code,
-            final String defaultMessage,
-            final HttpStatus status
-    ) {
-        this.code = code;
-        this.defaultMessage = defaultMessage;
-        this.status = status;
-    }
 }
