@@ -1,8 +1,11 @@
 # hotel-management
 
-- Designed and implemented a spring boot hotel-management application with jwt-based auth (access + refresh token)
+- Designed and implemented a spring boot hotel-management application with jwt-based auth (access + refresh token), blacklisted token
 - Implemented role-based access control
-- Spring jpa auditing and email verified by user
+- Spring jpa auditing with hibernate envers
+- Email verified 
+- Forgot password
+- Booking confirmation in mail
 
 # Modules
 
