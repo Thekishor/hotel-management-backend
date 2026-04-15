@@ -35,7 +35,7 @@ public class EmailConfig {
         javaMailSender.setPassword(password);
 
         Properties properties = javaMailSender.getJavaMailProperties();
-        properties.put("mail.transport.protocol", "smtp");
+        properties.put("mail.transport.protocol", "SMTP");
         properties.put("mail.smtp.auth", "true");
         properties.put("mail.smtp.starttls.enable", "true"); // starttls = start transport layer security to secure encryption
         properties.put("mail.debug", "true");

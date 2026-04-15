@@ -1,6 +1,5 @@
 package com.hotel_management.service;
 
-import com.hotel_management.dto.record.AuthResponse;
 import com.hotel_management.dto.record.AuthResult;
 import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.UserResponse;

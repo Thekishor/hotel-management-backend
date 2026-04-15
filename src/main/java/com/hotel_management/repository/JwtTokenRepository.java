@@ -85,11 +85,6 @@ public class JwtTokenRepository {
         return Boolean.TRUE.equals(redisTemplate.hasKey(key));
     }
 
-    public boolean isAccessTokenBlockListed(String token) {
-        String key = ACCESS_BLACKLIST_PREFIX + token;
-        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
-    }
-
     private void blackListToken(String blackListKey, long expiration) {
         redisTemplate.opsForValue().set(
                 blackListKey,

@@ -40,7 +40,7 @@ public class FileServiceImpl implements FileService {
         }
 
         try {
-            Map uploadedFile = cloudinary.uploader()
+            Map<?, ?> uploadedFile = cloudinary.uploader()
                     .upload(originalFilename.getBytes(), Map.of("folder", "rooms_hotel"));
             final String public_id = (String) uploadedFile.get("public_id");
             final String secure_url = (String) uploadedFile.get("secure_url");
@@ -55,7 +55,7 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public void deleteFile(String publicId) {
-        Map result = null;
+        Map<?, ?> result;
         try {
             result = cloudinary.uploader()
                     .destroy(publicId, Map.of("folder", "rooms_hotel"));

@@ -1,5 +1,4 @@
 package com.hotel_management.utils;
-
 import java.security.SecureRandom;
 
 public class TokenGenerator {

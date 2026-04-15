@@ -27,7 +27,6 @@ public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository bookingRepository;
     private final EmailService emailService;
-    private final RoomService roomService;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
 

@@ -13,8 +13,6 @@ target/
 .springBeans
 .sts4-cache
 
-# Application properties with sensitive data
-src/main/resources/application.yaml
 .env
 
 ### IntelliJ IDEA ###

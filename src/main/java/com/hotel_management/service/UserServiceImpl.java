@@ -1,6 +1,5 @@
 package com.hotel_management.service;
 
-import com.hotel_management.dto.record.AuthResponse;
 import com.hotel_management.dto.record.AuthResult;
 import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.UserResponse;
@@ -15,7 +14,6 @@ import com.hotel_management.repository.PasswordResetTokenRepository;
 import com.hotel_management.repository.UserRepository;
 import com.hotel_management.repository.VerificationTokenRepository;
 import com.hotel_management.security.CustomUserDetails;
-import com.hotel_management.security.CustomUserDetailsService;
 import com.hotel_management.specification.UserSpecification;
 import com.hotel_management.utils.TokenGenerator;
 import jakarta.mail.MessagingException;
@@ -54,9 +52,6 @@ public class UserServiceImpl implements UserService {
     private final JwtTokenRepository jwtTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final VerificationTokenRepository verificationTokenRepository;
-    private final CustomUserDetailsService customUserDetailsService;
-
-    private static final String TOKEN_TYPE = "Bearer";
 
     @Override
     @Transactional
