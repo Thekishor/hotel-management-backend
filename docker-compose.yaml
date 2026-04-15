@@ -5,7 +5,7 @@ services:
     ports:
       - "5432:5432"
     networks:
-      - hotel-management
+      - hotel-management-network
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USERNAME}
@@ -14,16 +14,30 @@ services:
       - hotel-db:/var/lib/postgresql
     restart: always
 
+  hotel_management:
+    image: hotel_management:latest
+    container_name: hotel_management
+    ports:
+      - "4040:4040"
+    networks:
+      - hotel-management-network
+    environment:
+      SPRING_DATASOURCE_URL: ${DB_URI}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      - postgres
+
   redis:
     image: redis:latest
     container_name: hm_redis_db
     ports:
       - "6379:6379"
     networks:
-      - hotel-management
+      - hotel-management-network
 
 networks:
-  hotel-management:
+  hotel-management-network:
     driver: bridge
 
 volumes:
