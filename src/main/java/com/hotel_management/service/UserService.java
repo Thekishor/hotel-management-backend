@@ -1,7 +1,8 @@
 package com.hotel_management.service;
 
+import com.hotel_management.dto.record.AuthResponse;
+import com.hotel_management.dto.record.AuthResult;
 import com.hotel_management.dto.request.*;
-import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +15,7 @@ public interface UserService {
 
     UserResponse registerUser(UserRequest request);
 
-    AuthResponse loginUser(AuthRequest request);
+    AuthResult loginUser(AuthRequest request);
 
     List<UserResponse> getAllUsers(Pageable pageable, List<String> roles, String fullName, Date createdDate, Date lastModifiedDate);
 
@@ -28,7 +29,7 @@ public interface UserService {
 
     UserResponse getLoggedInUser();
 
-    AuthResponse refreshToken(RefreshRequest refreshRequest);
+    AuthResult refreshToken(RefreshRequest refreshRequest);
 
     void updateProfileInfo(ProfileUpdateRequest request, UUID userId);
 

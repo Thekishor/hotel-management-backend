@@ -1,7 +1,9 @@
 package com.hotel_management.controller;
 
+import com.hotel_management.dto.record.AuthResponse;
+import com.hotel_management.dto.record.AuthResult;
 import com.hotel_management.dto.request.*;
-import com.hotel_management.dto.response.AuthResponse;
+import com.hotel_management.dto.response.ApiResponse;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
 import jakarta.validation.Valid;
@@ -14,8 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,77 +23,110 @@ import java.util.Map;
 @Slf4j
 public class AuthController {
 
-    private static final String MESSAGE_KEY = "message";
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> registerUser(@Valid @RequestBody UserRequest request) {
+    public ResponseEntity<ApiResponse<UserResponse>> registerUser(
+            @Valid @RequestBody UserRequest request) {
+
         UserResponse userResponse = userService.registerUser(request);
-        log.info("Current register user information: {} {}", userResponse, LocalDateTime.now());
-        return new ResponseEntity<>(Map.of(
-                MESSAGE_KEY, "Please check your email to verify your account"
-        ), HttpStatus.CREATED);
+
+        log.info("Registered user: {}", userResponse);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.successWithData(
+                        "Please check your email to verify your account",
+                        userResponse
+                ));
     }
 
     @GetMapping("/verify-email")
-    public ResponseEntity<String> activateProfile(@RequestParam("token") String token) {
+    public ResponseEntity<ApiResponse<String>> activateProfile(
+            @RequestParam("token") String token) {
+
         boolean isActivated = userService.activatedProfile(token);
+
         if (isActivated) {
-            return ResponseEntity.ok("Profile activated successfully");
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(ApiResponse.success(
+                            "Profile activated successfully"
+                    ));
         } else {
             return ResponseEntity.status(HttpStatus.GONE)
-                    .body("Email verification link expired. Please sign up again");
+                    .body(ApiResponse.error(
+                            "Email verification link expired. Please sign up again",
+                            410
+                    ));
         }
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody AuthRequest authRequest) {
-        AuthResponse authResponse = userService.loginUser(authRequest);
+    public ResponseEntity<ApiResponse<AuthResponse>> login(
+            @Valid @RequestBody AuthRequest authRequest) {
 
-        //add refresh token inside http cookie only
+        AuthResult authResult = userService.loginUser(authRequest);
+
+        //adding refresh token inside http cookie only
         ResponseCookie responseCookie = ResponseCookie
-                .from("refreshToken", authResponse.getRefreshToken())
+                .from("refresh_token", authResult.refreshToken())
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
-                .maxAge(Duration.ofDays(2))
+                .maxAge(Duration.ofDays(5))
                 .sameSite("Strict")
                 .build();
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, responseCookie.toString())
-                .body(Map.of(
-                        "token", authResponse.getAccessToken(),
-                        "user", authResponse.getUserResponse()
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .header(HttpHeaders.SET_COOKIE, responseCookie.toString())
+                .body(ApiResponse.successWithData(
+                        "Token generated successfully",
+                        new AuthResponse(authResult.accessToken(), authResult.userResponse())
                 ));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshRequest refreshRequest) {
-        return ResponseEntity.ok(userService.refreshToken(refreshRequest));
+    public ResponseEntity<ApiResponse<AuthResponse>> refresh(
+            @Valid @RequestBody RefreshRequest refreshRequest) {
+
+        AuthResult authResult = userService.refreshToken(refreshRequest);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Token generated successfully",
+                        new AuthResponse(authResult.accessToken(), authResult.userResponse())
+                ));
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<Map<String, String>> resetPassword(
+    public ResponseEntity<ApiResponse<String>> resetPassword(
             @Valid @RequestBody ResetPasswordModel resetPasswordModel
     ) {
         userService.generateResetPasswordToken(resetPasswordModel.getEmail());
-        return new ResponseEntity<>(Map.of(
-                MESSAGE_KEY, "Password reset link sent to your email"
-        ), HttpStatus.OK);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(
+                        "Password reset link sent to your email"
+                ));
     }
 
     @PostMapping("/save-password")
-    public ResponseEntity<Map<String, String>> savePassword(
+    public ResponseEntity<ApiResponse<String>> savePassword(
             @RequestParam("token") String token,
             @Valid @RequestBody ResetPasswordRequest resetPasswordRequest
     ) {
+
         boolean success = userService.validateResetPasswordToken(token, resetPasswordRequest);
+
         if (success) {
-            return new ResponseEntity<>(Map.of(
-                    MESSAGE_KEY, "Password Change Successfully"
-            ), HttpStatus.OK);
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(ApiResponse.success(
+                            "Password change successfully"
+                    ));
         }
-        return new ResponseEntity<>(Map.of(
-                MESSAGE_KEY, "Reset Password link expired or invalid"
-        ), HttpStatus.BAD_REQUEST);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.error(
+                        "Reset password link expired or invalid",
+                        400
+                ));
     }
 }

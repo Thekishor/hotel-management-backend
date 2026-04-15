@@ -1,6 +1,7 @@
 package com.hotel_management.controller;
 
 import com.hotel_management.dto.request.BookingRequest;
+import com.hotel_management.dto.response.ApiResponse;
 import com.hotel_management.dto.response.BookingResponse;
 import com.hotel_management.service.BookingService;
 import jakarta.validation.Valid;
@@ -22,53 +23,77 @@ public class BookingController {
 
     private final BookingService bookingService;
 
-    @PostMapping("book-room/{roomId}/{userId}")
+    @PostMapping("/{roomId}/{userId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN') or hasAuthority('ROLE_USER')")
-    public ResponseEntity<String> saveBookings(
+    public ResponseEntity<ApiResponse<String>> saveBookings(
             @PathVariable Long roomId,
             @PathVariable UUID userId,
             @Valid @RequestBody BookingRequest request
     ) {
+
         String confirmationCode = bookingService.saveBooking(roomId, userId, request);
-        return ResponseEntity.status(HttpStatus.OK).body(confirmationCode);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Room booking successfully",
+                        confirmationCode)
+                );
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<List<BookingResponse>> getAllBooking(
+    public ResponseEntity<ApiResponse<List<BookingResponse>>> getAllBooking(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "5") int pageSize,
             @RequestParam(required = false, defaultValue = "id") String sortBy,
-            @RequestParam(required = false, defaultValue = "ASC") String sortDir,
-            @RequestParam(required = false) String search
+            @RequestParam(required = false, defaultValue = "ASC") String sortDir
     ) {
         Sort sort = "ASC".equalsIgnoreCase(sortDir)
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
 
-        List<BookingResponse> allBookings = bookingService.getAllBookings(
-                PageRequest.of(pageNo-1, pageSize, sort)
+        List<BookingResponse> bookingResponses = bookingService.getAllBookings(
+                PageRequest.of(pageNo - 1, pageSize, sort)
         );
-        return ResponseEntity.status(HttpStatus.OK).body(allBookings);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Bookings fetched successfully",
+                        bookingResponses
+                ));
     }
 
-    @GetMapping("/get-booking-by-confirmation-code/{confirmation}")
-    public ResponseEntity<BookingResponse> getBookingByConfirmationCode(
+    @GetMapping("/{confirmation}")
+    public ResponseEntity<ApiResponse<BookingResponse>> getBookingByConfirmationCode(
             @PathVariable String confirmation
     ) {
-        BookingResponse booking = bookingService.findBookingByConfirmationCode(confirmation);
-        return ResponseEntity.status(HttpStatus.OK).body(booking);
+
+        BookingResponse bookingResponse = bookingService.
+                findBookingByConfirmationCode(confirmation);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Booking fetched successfully with confirmation code",
+                        bookingResponse)
+                );
     }
 
-    @DeleteMapping("/cancel-booking/{bookingId}")
+    @DeleteMapping("/cancel/{bookingId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<?> deleteBooking(@PathVariable UUID bookingId) {
+    public ResponseEntity<ApiResponse<String>> deleteBooking(
+            @PathVariable UUID bookingId) {
+
         boolean isCanceled = bookingService.cancelBooking(bookingId);
+
         if (isCanceled) {
-            return ResponseEntity.status(HttpStatus.OK).body("Booking canceled successfully");
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(ApiResponse.success("Booking canceled successfully"));
         } else {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Unable to cancel booking information");
+                    .body(ApiResponse.error(
+                            "Unable to cancel booking information",
+                            500)
+                    );
         }
     }
 

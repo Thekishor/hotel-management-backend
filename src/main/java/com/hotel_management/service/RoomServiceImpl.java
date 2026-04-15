@@ -6,7 +6,6 @@ import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.entity.Room;
 import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
-import com.hotel_management.repository.BookingRepository;
 import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.mapper.RoomMapper;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +25,6 @@ import java.util.Objects;
 public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository roomRepository;
-    private final BookingRepository bookingRepository;
     private final FileServiceImpl cloudinaryFileService;
 
     @Override
@@ -96,7 +94,9 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public List<RoomResponse> getAvailableRoomsByDateAndType(LocalDate checkInDate, LocalDate checkOutDate, String roomType) {
+    public List<RoomResponse> getAvailableRoomsByDateAndType(
+            LocalDate checkInDate, LocalDate checkOutDate, String roomType) {
+
         return roomRepository.findAvailableRoomsByDatesAndTypes(checkInDate, checkOutDate, roomType)
                 .stream().map(RoomMapper::mapRoomEntityToRoomResponse).toList();
     }

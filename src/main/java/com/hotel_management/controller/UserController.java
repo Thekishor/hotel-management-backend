@@ -1,9 +1,9 @@
 package com.hotel_management.controller;
 
 import com.hotel_management.dto.request.ChangedPasswordRequest;
+import com.hotel_management.dto.response.ApiResponse;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ public class UserController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<List<UserResponse>> getAllUsers(
+    public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "5") int pageSize,
             @RequestParam(required = false, defaultValue = "id") String sortBy,
@@ -44,77 +44,117 @@ public class UserController {
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
 
-        List<UserResponse> users = userService.getAllUsers(
+        List<UserResponse> userResponses = userService.getAllUsers(
                 PageRequest.of(pageNo - 1, pageSize, sort),
                 roles,
                 fullName,
                 createdDate,
                 lastModifiedDate
         );
-        log.info("User information: {}", users.stream().map(UserResponse::getEmail).toList());
-        return ResponseEntity.status(HttpStatus.OK).body(users);
+
+        log.info("User information: {}", userResponses);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Users fetched successfully",
+                        userResponses)
+                );
     }
 
     @GetMapping("/{userId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable UUID userId) {
+    public ResponseEntity<ApiResponse<UserResponse>> getUserById(
+            @PathVariable UUID userId) {
+
         UserResponse userResponse = userService.getUserById(userId);
-        return ResponseEntity.status(HttpStatus.OK).body(userResponse);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "User fetched successfully",
+                        userResponse)
+                );
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<String> logout(HttpServletResponse response) {
+    public ResponseEntity<ApiResponse<String>> logout() {
+
         userService.logout();
-        ResponseCookie responseCookie = ResponseCookie.from("refreshToken", "")
+        ResponseCookie deleteCookie  = ResponseCookie.from("refresh_token", "")
                 .httpOnly(true)
                 .secure(true)
                 .path("/")
                 .maxAge(0)
                 .sameSite("Strict")
                 .build();
+
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, responseCookie.toString())
-                .body("Logged out successfully");
+                .header(HttpHeaders.SET_COOKIE, deleteCookie .toString())
+                .body(ApiResponse.success("Logged out successfully"));
     }
 
-    @GetMapping("/is-email-verified")
+    @GetMapping("/verified")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<List<UserResponse>> getEmailVerifiedUser(
+    public ResponseEntity<ApiResponse<List<UserResponse>>> getEmailVerifiedUser(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "5") int pageSize
     ) {
-        List<UserResponse> emailVerified = userService
+        List<UserResponse> userResponses = userService
                 .isEmailVerified(PageRequest.of(pageNo - 1, pageSize));
-        return new ResponseEntity<>(emailVerified, HttpStatus.OK);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Email verified users fetched successfully",
+                        userResponses)
+                );
     }
 
     @PostMapping("/change-password")
-    public ResponseEntity<String> changePassword(@Valid @RequestBody final ChangedPasswordRequest request) {
+    public ResponseEntity<ApiResponse<String>> changePassword(
+            @Valid @RequestBody final ChangedPasswordRequest request) {
+
         userService.changePassword(request);
-        return new ResponseEntity<>("Password changed successfully", HttpStatus.OK);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("Password changed successfully"));
     }
 
     @DeleteMapping("/{userId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<String> deleteUser(@PathVariable UUID userId) {
+    public ResponseEntity<ApiResponse<String>> deleteUser(@PathVariable UUID userId) {
+
         boolean isDeleted = userService.deleteUser(userId);
+
         if (isDeleted) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("User Deleted Successfully");
+            return ResponseEntity.status(HttpStatus.GONE)
+                    .body(ApiResponse.success("User deleted successfully"));
         } else {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unable to delete user");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ApiResponse.error("Unable to delete user", 500));
         }
     }
 
-    @GetMapping("/get-logged-in-profile")
-    public ResponseEntity<UserResponse> getLoggedInProfileInfo() {
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserResponse>> getLoggedInProfileInfo() {
+
         UserResponse userResponse = userService.getLoggedInUser();
-        return ResponseEntity.status(HttpStatus.OK).body(userResponse);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "User fetched successfully",
+                        userResponse)
+                );
     }
 
-    @GetMapping("/get-user-booking/{userId}")
-    public ResponseEntity<UserResponse> getUserBooking(@PathVariable UUID userId) {
+    @GetMapping("/booking/{userId}")
+    public ResponseEntity<ApiResponse<UserResponse>> getUserBooking(
+            @PathVariable UUID userId) {
+
         UserResponse userResponse = userService.getUserBookingHistory(userId);
-        return ResponseEntity.status(HttpStatus.OK).body(userResponse);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Booking fetched successfully",
+                        userResponse)
+                );
     }
 }

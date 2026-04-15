@@ -1,7 +1,8 @@
 package com.hotel_management.service;
 
+import com.hotel_management.dto.record.AuthResponse;
+import com.hotel_management.dto.record.AuthResult;
 import com.hotel_management.dto.request.*;
-import com.hotel_management.dto.response.AuthResponse;
 import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.entity.PasswordResetToken;
 import com.hotel_management.entity.User;
@@ -92,7 +93,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public AuthResponse loginUser(AuthRequest request) {
+    public AuthResult loginUser(AuthRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
@@ -127,16 +128,13 @@ public class UserServiceImpl implements UserService {
                 accessToken,
                 refreshToken
         );
-        return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .userResponse(UserResponse.builder()
+        return new AuthResult(accessToken, refreshToken,
+                UserResponse.builder()
                         .id(user.getId())
                         .fullName(user.getFullName())
                         .email(user.getEmail())
                         .role(user.getRole())
-                        .build())
-                .build();
+                        .build());
     }
 
     @Override
@@ -193,16 +191,16 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public AuthResponse refreshToken(RefreshRequest refreshRequest) {
+    public AuthResult refreshToken(RefreshRequest refreshRequest) {
         final String accessToken =
                 jwtService.refreshAccessToken(refreshRequest.getRefreshToken());
         String email = jwtService.extractUserName(accessToken);
         UserResponse userResponse = findByEmail(email);
-        return AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshRequest.getRefreshToken())
-                .userResponse(userResponse)
-                .build();
+        return new AuthResult(
+                accessToken,
+                refreshRequest.getRefreshToken(),
+                userResponse
+        );
     }
 
     @Override

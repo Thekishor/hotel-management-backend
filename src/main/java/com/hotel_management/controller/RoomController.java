@@ -1,6 +1,7 @@
 package com.hotel_management.controller;
 
 import com.hotel_management.dto.request.RoomRequest;
+import com.hotel_management.dto.response.ApiResponse;
 import com.hotel_management.dto.response.RoomResponse;
 import com.hotel_management.service.RoomService;
 import jakarta.validation.Valid;
@@ -24,83 +25,132 @@ public class RoomController {
 
     private final RoomService roomService;
 
-    @PostMapping("/add")
+    @PostMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<RoomResponse> addNewRoom(
+    public ResponseEntity<ApiResponse<RoomResponse>> addNewRoom(
             @Valid @RequestPart("room") RoomRequest roomRequest,
             @RequestPart("file") MultipartFile file
     ) {
         RoomResponse roomResponse = roomService.addRoom(roomRequest, file);
-        return ResponseEntity.status(HttpStatus.CREATED).body(roomResponse);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.successWithData(
+                        "Room added successfully",
+                        roomResponse)
+                );
     }
 
-    @ModelAttribute
     @GetMapping
-    public ResponseEntity<List<RoomResponse>> getAllRooms(
+    public ResponseEntity<ApiResponse<List<RoomResponse>>> getAllRooms(
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "5") int pageSize,
             @RequestParam(required = false, defaultValue = "id") String sortBy,
-            @RequestParam(required = false, defaultValue = "ASC") String sortDir,
-            @RequestParam(required = false) String search
+            @RequestParam(required = false, defaultValue = "ASC") String sortDir
     ) {
         Sort sort = "ASC".equalsIgnoreCase(sortDir)
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
-        List<RoomResponse> responses = roomService.getAllRooms(
+
+        List<RoomResponse> roomResponses = roomService.getAllRooms(
                 PageRequest.of(pageNo - 1, pageSize, sort)
         );
-        return ResponseEntity.status(HttpStatus.OK).body(responses);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Rooms fetched successfully",
+                        roomResponses)
+                );
     }
 
     @GetMapping("/types")
-    public ResponseEntity<List<String>> getRoomsTypes() {
+    public ResponseEntity<ApiResponse<List<String>>> getRoomsTypes() {
+
         List<String> roomTypes = roomService.getAllRoomTypes();
-        return ResponseEntity.status(HttpStatus.OK).body(roomTypes);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Rooms fetched successfully with their types",
+                        roomTypes)
+                );
     }
 
-    @GetMapping("room-by-id/{roomId}")
-    public ResponseEntity<RoomResponse> getRoomById(@PathVariable Long roomId) {
+    @GetMapping("/{roomId}")
+    public ResponseEntity<ApiResponse<RoomResponse>> getRoomById(
+            @PathVariable Long roomId) {
+
         RoomResponse roomResponse = roomService.getRoomById(roomId);
-        return ResponseEntity.status(HttpStatus.OK).body(roomResponse);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Room fetched successfully",
+                        roomResponse)
+                );
     }
 
-    @GetMapping("/all-available-rooms")
-    public ResponseEntity<List<RoomResponse>> getAvailableRoom() {
+    @GetMapping("/available")
+    public ResponseEntity<ApiResponse<List<RoomResponse>>> getAvailableRoom() {
+
         List<RoomResponse> availableRooms = roomService.getAllAvailableRooms();
-        return ResponseEntity.status(HttpStatus.OK).body(availableRooms);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Available rooms fetched successfully",
+                        availableRooms)
+                );
     }
 
-    @GetMapping("/available-rooms-by-date-and-type")
-    public ResponseEntity<?> getAvailableRoomsByDateAndType(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkInDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOutDate,
+    @GetMapping("/available")
+    public ResponseEntity<ApiResponse<List<RoomResponse>>> getAvailableRoomsByDateAndType(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkInDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkOutDate,
             @RequestParam(required = false) String roomType
     ) {
         if (checkInDate == null || checkOutDate == null || roomType.isBlank()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Please provide values for all the fields");
+                    .body(ApiResponse.error(
+                            "Required fields: checkInDate, checkOutDate, roomType",
+                            400)
+                    );
         }
-        List<RoomResponse> availableRoomsByDateAndType =
-                roomService.getAvailableRoomsByDateAndType(checkInDate, checkOutDate, roomType);
-        return ResponseEntity.status(HttpStatus.OK).body(availableRoomsByDateAndType);
+
+        List<RoomResponse> availableRoomsByDateAndType = roomService
+                .getAvailableRoomsByDateAndType(checkInDate, checkOutDate, roomType);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Rooms fetched successfully",
+                        availableRoomsByDateAndType)
+                );
     }
 
-    @PutMapping("/update-room/{roomId}")
+    @PutMapping("/{roomId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<RoomResponse> updateRoom(
+    public ResponseEntity<ApiResponse<RoomResponse>> updateRoom(
             @PathVariable Long roomId,
             @Valid @RequestPart("room") RoomRequest roomRequest,
             @RequestPart("file") MultipartFile file
     ) {
-        RoomResponse roomResponse = roomService.updateRoom(roomId, roomRequest, file);
-        return ResponseEntity.status(HttpStatus.OK).body(roomResponse);
+        RoomResponse roomResponse = roomService
+                .updateRoom(roomId, roomRequest, file);
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.successWithData(
+                        "Room updated successfully",
+                        roomResponse)
+                );
     }
 
-    @DeleteMapping("/delete-room/{roomId}")
+    @DeleteMapping("/{roomId}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public ResponseEntity<?> deleteRoom(@PathVariable Long roomId) {
+    public ResponseEntity<ApiResponse<String>> deleteRoom(
+            @PathVariable Long roomId) {
+
         roomService.deleteRoom(roomId);
-        return ResponseEntity.status(HttpStatus.OK).body("Room deleted successfully");
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success("Room deleted successfully"));
     }
 
 }
