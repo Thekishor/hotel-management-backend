@@ -70,10 +70,10 @@ public class AuthController {
         ResponseCookie responseCookie = ResponseCookie
                 .from("refresh_token", authResult.refreshToken())
                 .httpOnly(true)
-                .secure(true)
+                .secure(false)
                 .path("/")
                 .maxAge(Duration.ofDays(5))
-                .sameSite("Strict")
+                .sameSite("Lax")
                 .build();
 
         return ResponseEntity.status(HttpStatus.OK)

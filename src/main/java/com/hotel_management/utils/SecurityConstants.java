@@ -1,11 +1,11 @@
-package com.hotel_management.security;
+package com.hotel_management.utils;
 
 public class SecurityConstants {
 
     private SecurityConstants() {
     }
 
-     static final String[] OPENAPI_URLS = {
+    public static final String[] OPENAPI_URLS = {
             "/api/v1/auth/**",
             "/v2/api-docs",
             "/v3/api-docs",
@@ -19,7 +19,7 @@ public class SecurityConstants {
             "/swagger-ui.html",
     };
 
-     static final String[] ROOMS_URLS = {
+    public static final String[] ROOMS_URLS = {
             "api/v1/rooms/all",
              "api/v1/rooms/{roomId}",
             "api/v1/rooms/types",

@@ -26,7 +26,7 @@ public class JwtAuthEntryPoint implements AuthenticationEntryPoint {
                 {
                     "status": 401,
                     "error": "UNAUTHORIZED",
-                    "message": "Invalid email or password",
+                    "message": "Authentication required. Please login again.",
                     "code": "BAD_CREDENTIALS"
                 }
                 """;

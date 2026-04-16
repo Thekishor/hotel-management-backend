@@ -2,6 +2,7 @@ package com.hotel_management.security;
 
 import com.hotel_management.filter.JwtAuthenticationFilter;
 import com.hotel_management.filter.RateLimitFilter;
+import com.hotel_management.utils.SecurityConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,12 +41,13 @@ public class SecurityConfig {
                 .cors(cors ->
                         cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
-                .exceptionHandling(e -> e.authenticationEntryPoint(jwtAuthEntryPoint))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/users/auth/**", "/actuator/**").permitAll()
                         .requestMatchers(SecurityConstants.ROOMS_URLS).permitAll()
                         .requestMatchers(SecurityConstants.OPENAPI_URLS).permitAll()
                         .anyRequest().authenticated())
+                .exceptionHandling(e ->
+                        e.authenticationEntryPoint(jwtAuthEntryPoint))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
