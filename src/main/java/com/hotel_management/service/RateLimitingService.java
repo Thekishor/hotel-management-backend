@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class RateLimitingService {
 
-    private static final int REQUEST_PER_MINUTE = 10;
+    private static final int REQUEST_PER_MINUTE = 100;
 
     private final ProxyManager<String> proxyManager;
 

@@ -123,6 +123,7 @@ public class UserServiceImpl implements UserService {
                 accessToken,
                 refreshToken
         );
+
         return new AuthResult(accessToken, refreshToken,
                 UserResponse.builder()
                         .id(user.getId())

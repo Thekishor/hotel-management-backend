@@ -21,8 +21,9 @@ public class SecurityConstants {
 
      static final String[] ROOMS_URLS = {
             "api/v1/rooms/all",
+             "api/v1/rooms/{roomId}",
             "api/v1/rooms/types",
-            "api/v1/rooms/all-available-rooms",
-            "api/v1/rooms/available-rooms-by-date-and-type",
+            "api/v1/rooms/available",
+             "api/v1/rooms/available/search"
     };
 }

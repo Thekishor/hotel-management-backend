@@ -9,7 +9,7 @@ spring:
     name: hotel-management
   datasource:
     url: ${DB_URI:jdbc:postgresql://localhost:5432/hotel_management}
-    username: ${DB_USERNAME:root}
+    username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
@@ -19,6 +19,11 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+managements:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers
 
 # file size set
   servlet:

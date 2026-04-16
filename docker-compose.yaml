@@ -12,7 +12,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - hotel-db:/var/lib/postgresql
-    restart: always
+    restart: unless-stopped
 
   hotel_management:
     image: hotel-management:0.0.1
