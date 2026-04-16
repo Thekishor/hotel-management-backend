@@ -18,5 +18,7 @@ public class RoomResponse {
     private BigDecimal price;
     private String imgUrl;
     private String description;
+
+    @Builder.Default
     private List<BookingResponse> bookingResponses = new ArrayList<>();
 }

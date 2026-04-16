@@ -8,8 +8,8 @@ spring:
   application:
     name: hotel-management
   datasource:
-    url: jdbc:postgresql://postgres:5432/hotel_management
-    username: postgres
+    url: ${DB_URI:jdbc:postgresql://localhost:5432/hotel_management}
+    username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:

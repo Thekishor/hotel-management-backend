@@ -51,6 +51,7 @@ public class User extends BaseEntity {
             fetch = FetchType.LAZY,
             cascade = CascadeType.ALL
     )
+    @Builder.Default
     private List<Booking> bookings = new ArrayList<>();
 
     @PrePersist

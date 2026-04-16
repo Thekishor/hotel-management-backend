@@ -40,5 +40,6 @@ public class Room extends BaseEntity {
     private String description;
 
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @Builder.Default
     private List<Booking> bookings = new ArrayList<>();
 }
