@@ -15,12 +15,14 @@ services:
     restart: always
 
   hotel_management:
-    image: hotel_management:0.0.1
-    container_name: hotel_management
+    image: hotel-management:0.0.1
+    container_name: hotel-management
     ports:
       - "4040:4040"
     networks:
       - hotel-management-network
+    env_file:
+      - .env
     environment:
       SPRING_DATASOURCE_URL: ${DB_URI}
       SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}

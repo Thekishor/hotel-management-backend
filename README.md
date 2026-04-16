@@ -15,7 +15,7 @@
 - Database: PostgreSQL, Redis
 - Build Tool: Maven, Open Api Swagger for documentation
 - Spring Jpa Pagination, Sorting and Filtering with Specification
-- Docker: Docker compose for postgres and redis
+- Docker: Docker compose and docker file for application, postgres and redis
 
  ```json
     // User Registration: POST http://localhost:4040/api/v1/users/auth/register

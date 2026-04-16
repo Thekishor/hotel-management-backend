@@ -99,7 +99,7 @@ public class RoomController {
                 );
     }
 
-    @GetMapping("/available")
+    @GetMapping("/available/search")
     public ResponseEntity<ApiResponse<List<RoomResponse>>> getAvailableRoomsByDateAndType(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate checkInDate,
