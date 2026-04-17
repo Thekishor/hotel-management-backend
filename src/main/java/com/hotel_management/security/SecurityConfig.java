@@ -42,7 +42,8 @@ public class SecurityConfig {
                         cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/users/auth/**", "/actuator/**").permitAll()
+                        .requestMatchers("/api/v1/users/auth/**").permitAll()
+                        .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers(SecurityConstants.ROOMS_URLS).permitAll()
                         .requestMatchers(SecurityConstants.OPENAPI_URLS).permitAll()
                         .anyRequest().authenticated())
