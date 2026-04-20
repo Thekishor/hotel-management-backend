@@ -20,6 +20,9 @@ public class ApplicationAuditAware implements AuditorAware<UUID> {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
+        // UsernamePasswordAuthenticationToken  -> user logged in
+        // AnonymousAuthenticationToken  -> user not logged in
+
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
                 authentication instanceof AnonymousAuthenticationToken

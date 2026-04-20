@@ -33,7 +33,8 @@ public enum ErrorCode {
     FILE_UPLOAD_FAILED("FILE_UPLOAD_FAILED", "Failed to upload file", HttpStatus.INTERNAL_SERVER_ERROR),
     FILE_EMPTY("FILE_EMPTY", "File is empty", HttpStatus.BAD_REQUEST),
     FILE_TOO_LARGE("FILE_TOO_LARGE", "File size exceeded", HttpStatus.PAYLOAD_TOO_LARGE),
-    FILE_DELETE_FAILED("FILE_DELETE_FAILED", "Failed to delete file", HttpStatus.INTERNAL_SERVER_ERROR);
+    FILE_DELETE_FAILED("FILE_DELETE_FAILED", "Failed to delete file", HttpStatus.INTERNAL_SERVER_ERROR),
+    API_ENDPOINTS_NOT_FOUND("API_ENDPOINTS_NOT_FOUND", "API endpoint not found", HttpStatus.NOT_FOUND);
 
     private final String code;
     private final String defaultMessage;

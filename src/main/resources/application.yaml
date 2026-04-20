@@ -19,11 +19,15 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+# Actuator
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,loggers
+        include: health
+  endpoint:
+    health:
+      show-details: ALWAYS
 
 # file size set
   servlet:
