@@ -43,11 +43,15 @@ The system implements modern security practices including JWT authentication, to
 - Maven
 - Swagger (OpenAPI)
 
+### DevOps
+- Docker
+- Docker Compose
+
 ---
 
 ## Architecture
 
-The application follows a layered architecture
+The application follows a layered architecture:
 
 - Controller Layer -> Handles HTTP requests
 - Service Layer -> Business logic
@@ -60,7 +64,7 @@ The application follows a layered architecture
 ## API Endpoints
 
 ### Register User
-**POST** `/api/v1/users/auth/register`
+**POST** `{{base_url}}/api/v1/users/auth/register`
 
 ```json
 {
@@ -73,7 +77,7 @@ The application follows a layered architecture
 ---
 
 ### Login User
-**POST** `/api/v1/users/auth/login`
+**POST** `{{base_url}}/api/v1/users/auth/login`
 
 ```json
 {
