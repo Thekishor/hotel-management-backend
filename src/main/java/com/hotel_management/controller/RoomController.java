@@ -1,5 +1,7 @@
 package com.hotel_management.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hotel_management.dto.request.RoomRequest;
 import com.hotel_management.dto.response.ApiResponse;
 import com.hotel_management.dto.response.RoomResponse;
@@ -15,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -24,13 +27,18 @@ import java.util.List;
 public class RoomController {
 
     private final RoomService roomService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<ApiResponse<RoomResponse>> addNewRoom(
-            @Valid @RequestPart("room") RoomRequest roomRequest,
+            @Valid @RequestPart("room") String room,
             @RequestPart("file") MultipartFile file
-    ) {
+    ) throws JsonProcessingException {
+
+        RoomRequest roomRequest = objectMapper
+                .readValue(room, RoomRequest.class);
+
         RoomResponse roomResponse = roomService.addRoom(roomRequest, file);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -45,14 +53,18 @@ public class RoomController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "5") int pageSize,
             @RequestParam(required = false, defaultValue = "id") String sortBy,
-            @RequestParam(required = false, defaultValue = "ASC") String sortDir
+            @RequestParam(required = false, defaultValue = "ASC") String sortDir,
+            @RequestParam(required = false) String roomType,
+            @RequestParam(required = false) BigDecimal price
     ) {
         Sort sort = "ASC".equalsIgnoreCase(sortDir)
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
 
         List<RoomResponse> roomResponses = roomService.getAllRooms(
-                PageRequest.of(pageNo - 1, pageSize, sort)
+                PageRequest.of(pageNo - 1, pageSize, sort),
+                roomType,
+                price
         );
 
         return ResponseEntity.status(HttpStatus.OK)

@@ -5,6 +5,7 @@ import com.hotel_management.dto.response.RoomResponse;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -14,7 +15,7 @@ public interface RoomService {
 
     List<String> getAllRoomTypes();
 
-    List<RoomResponse> getAllRooms(Pageable pageable);
+    List<RoomResponse> getAllRooms(Pageable pageable, String roomType, BigDecimal price);
 
     void deleteRoom(Long roomId);
 

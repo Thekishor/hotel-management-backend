@@ -8,13 +8,16 @@ import com.hotel_management.exception.BusinessException;
 import com.hotel_management.exception.ErrorCode;
 import com.hotel_management.repository.RoomRepository;
 import com.hotel_management.mapper.RoomMapper;
+import com.hotel_management.specification.RoomSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -47,8 +50,14 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public List<RoomResponse> getAllRooms(Pageable pageable) {
-        return roomRepository.findAll(pageable)
+    public List<RoomResponse> getAllRooms(Pageable pageable, String roomType, BigDecimal price) {
+        Specification<Room> roomSpecification = RoomSpecification
+                .getSpecification(roomType, price);
+
+        log.info("Room information: {}", roomSpecification);
+
+
+        return roomRepository.findAll(roomSpecification, pageable)
                 .stream().map(RoomMapper::mapRoomEntityToRoomResponse)
                 .toList();
     }

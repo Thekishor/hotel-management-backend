@@ -13,27 +13,36 @@ public class UserSpecification {
     private UserSpecification() {
     }
 
-    public static Specification<User> getSpecification(List<String> roles, String fullName, Date createdDate, Date lastModifiedDate) {
-        return (root, query, criteriaBuilder) -> {
+    public static Specification<User> getSpecification(
+            List<String> roles,
+            String fullName,
+            Date createdDate,
+            Date lastModifiedDate
+    ) {
+        return (root, query, cb) -> {
 
-            List<Predicate> list = new ArrayList<>();
+            List<Predicate> predicates = new ArrayList<>();
 
-            if (roles != null) {
-                list.add(criteriaBuilder.equal(root.get("role"), roles));
+            if (roles != null && !roles.isEmpty()) {
+                predicates.add(root.get("role").in(roles));
             }
 
             if (fullName != null && !fullName.isEmpty()) {
-                list.add(criteriaBuilder.equal(root.get("fullName"), fullName));
+                predicates.add(cb.equal(root.get("fullName"), fullName));
             }
 
             if (createdDate != null) {
-                list.add(criteriaBuilder.equal(root.get("createdDate"), createdDate));
+                predicates.add(cb.greaterThanOrEqualTo(root.get("createdDate"), createdDate));
             }
 
             if (lastModifiedDate != null) {
-                list.add(criteriaBuilder.equal(root.get("lastModifiedDate"), lastModifiedDate));
+                predicates.add(cb.lessThanOrEqualTo(root.get("lastModifiedDate"), lastModifiedDate));
             }
-            return criteriaBuilder.or(list.toArray(new Predicate[0]));
+
+            if (predicates.isEmpty()) {
+                return cb.conjunction();
+            }
+            return cb.or(predicates.toArray(new Predicate[0]));
         };
     }
 }

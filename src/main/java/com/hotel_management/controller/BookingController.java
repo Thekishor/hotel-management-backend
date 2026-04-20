@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,14 +47,18 @@ public class BookingController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "5") int pageSize,
             @RequestParam(required = false, defaultValue = "id") String sortBy,
-            @RequestParam(required = false, defaultValue = "ASC") String sortDir
+            @RequestParam(required = false, defaultValue = "ASC") String sortDir,
+            @RequestParam(required = false) LocalDate checkInDate,
+            @RequestParam(required = false) LocalDate checkOutDate
     ) {
         Sort sort = "ASC".equalsIgnoreCase(sortDir)
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
 
         List<BookingResponse> bookingResponses = bookingService.getAllBookings(
-                PageRequest.of(pageNo - 1, pageSize, sort)
+                PageRequest.of(pageNo - 1, pageSize, sort),
+                checkInDate,
+                checkOutDate
         );
 
         return ResponseEntity.status(HttpStatus.OK)

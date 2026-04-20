@@ -140,7 +140,9 @@ public class UserServiceImpl implements UserService {
     ) {
         Specification<User> userSpecification = UserSpecification
                 .getSpecification(roles, fullName, createdDate, lastModifiedDate);
+
         log.info("User information: {}", userSpecification);
+
         return userRepository.findAll(userSpecification, pageable).getContent()
                 .stream().map(UserMapper::mapUserEntityToUserResponse).toList();
     }
