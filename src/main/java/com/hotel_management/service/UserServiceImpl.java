@@ -52,6 +52,7 @@ public class UserServiceImpl implements UserService {
     private final JwtTokenRepository jwtTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final VerificationTokenRepository verificationTokenRepository;
+    private final BruteForceProtectionService bruteForceProtectionService;
 
     @Override
     @Transactional
@@ -89,6 +90,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public AuthResult loginUser(AuthRequest request) {
+
+        if (bruteForceProtectionService.isBlocked(request.getEmail())) {
+            log.warn("Account temporary locked");
+            throw new BusinessException(ErrorCode.ACCOUNT_TEMPORARILY_LOCKED);
+        }
+
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
@@ -264,6 +271,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void generateResetPasswordToken(String email) {
+
+        if (bruteForceProtectionService.isBlocked(email)) {
+            log.error("Temporary blocked");
+            throw new BusinessException(ErrorCode.ACCOUNT_TEMPORARILY_LOCKED);
+        }
+
         final String token = TokenGenerator.generateToken();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
