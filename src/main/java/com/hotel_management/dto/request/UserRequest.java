@@ -29,9 +29,9 @@ public class UserRequest {
 
     @NotBlank(message = "Password is required")
     @Pattern(
-            regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*\\W).{6,20}$",
+            regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*\\W).{8,20}$",
             message = "Password must include uppercase, lowercase, number, " +
-                    "special character, and be at least 6 characters long"
+                    "special character, and be at least 8 characters long"
     )
     @Schema(example = "Kishor65473@@##")
     private String password;

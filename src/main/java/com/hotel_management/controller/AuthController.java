@@ -62,7 +62,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(
-            @Valid @RequestBody AuthRequest authRequest) {
+            @Valid @RequestBody AuthRequest authRequest
+            ) {
 
         AuthResult authResult = userService.loginUser(authRequest);
 

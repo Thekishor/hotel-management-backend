@@ -1,5 +1,6 @@
 package com.hotel_management.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hotel_management.dto.record.AuthResult;
 import com.hotel_management.dto.request.*;
 import com.hotel_management.dto.response.UserResponse;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -35,6 +37,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -53,6 +56,11 @@ public class UserServiceImpl implements UserService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final VerificationTokenRepository verificationTokenRepository;
     private final BruteForceProtectionService bruteForceProtectionService;
+    private final RedisTemplate<String, Object> redisTemplate;
+    private final ObjectMapper objectMapper;
+
+    private static final String NOT_FOUND_USER_KEY = "USER_NOT_FOUND:";
+    private static final long BLOCK_TIME = TimeUnit.MINUTES.toMinutes(10);
 
     @Override
     @Transactional
@@ -96,8 +104,19 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ErrorCode.ACCOUNT_TEMPORARILY_LOCKED);
         }
 
+        if (isExists(request.getEmail())) {
+            throw new BusinessException(ErrorCode.BAD_CREDENTIALS);
+        }
+
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+                .orElse(null);
+
+        if (user == null) {
+            String userKey = NOT_FOUND_USER_KEY + request.getEmail();
+            redisTemplate.opsForValue()
+                    .set(userKey, "user not found", BLOCK_TIME, TimeUnit.MINUTES);
+            throw new BusinessException(ErrorCode.BAD_CREDENTIALS);
+        }
 
         if (!isEmailVerified(request.getEmail())) {
             throw new BusinessException(ErrorCode.EMAIL_UNVERIFIED);
@@ -138,6 +157,11 @@ public class UserServiceImpl implements UserService {
                         .email(user.getEmail())
                         .role(user.getRole())
                         .build());
+    }
+
+    private boolean isExists(String email) {
+        String userKey = NOT_FOUND_USER_KEY + email;
+        return Boolean.TRUE.equals(redisTemplate.hasKey(userKey));
     }
 
     @Override
@@ -181,7 +205,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponse findByEmail(String email) {
         return UserMapper.mapUserEntityToUserResponse(
-                userRepository.findByEmail(email).orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND))
+                userRepository.findByEmail(email).orElseThrow(() ->
+                        new BusinessException(ErrorCode.USER_NOT_FOUND))
         );
     }
 
@@ -277,9 +302,15 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ErrorCode.ACCOUNT_TEMPORARILY_LOCKED);
         }
 
+        if (isExists(email)) {
+            throw new BusinessException(ErrorCode.BAD_CREDENTIALS);
+        }
+
         final String token = TokenGenerator.generateToken();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+
 
         PasswordResetToken passwordResetToken = PasswordResetToken.builder()
                 .user(user)

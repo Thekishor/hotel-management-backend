@@ -38,7 +38,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ErrorResponse> handleBadCredentialsException(BadCredentialsException exception) {
+    public ResponseEntity<ErrorResponse> handleBadCredentialsException(
+            BadCredentialsException exception
+    ) {
 
         log.debug(exception.getMessage(), exception);
         final ErrorResponse errorResponse = ErrorResponse.builder()
@@ -51,7 +53,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleUsernameNotFoundException(UsernameNotFoundException exception) {
+    public ResponseEntity<ErrorResponse> handleUsernameNotFoundException(
+            UsernameNotFoundException exception
+    ) {
 
         log.debug(exception.getMessage(), exception);
         final ErrorResponse errorResponse = ErrorResponse.builder()
@@ -88,13 +92,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<List<ValidationError>> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
-        final List<ValidationError> errors = new ArrayList<>();
+    public ResponseEntity<List<ErrorResponse>> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException exception
+    ) {
+        final List<ErrorResponse> errors = new ArrayList<>();
+
         exception.getBindingResult()
                 .getAllErrors().forEach(error -> {
                     final String fieldName = ((FieldError) error).getField();
                     final String message = error.getDefaultMessage();
-                    errors.add(ValidationError.builder()
+                    errors.add(ErrorResponse.builder()
                             .field(fieldName)
                             .message(message)
                             .build());

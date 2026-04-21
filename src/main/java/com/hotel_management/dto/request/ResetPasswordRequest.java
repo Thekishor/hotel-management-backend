@@ -15,13 +15,13 @@ public class ResetPasswordRequest {
 
     @NotBlank(message = "New password is required")
     @Size(
-            min = 6,
+            min = 8,
             max = 20,
-            message = "New password must be between 6 to 20 characters"
+            message = "New password must be between 8 to 20 characters"
     )
     @Pattern(
-            regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*\\W).{6,20}$",
-            message = "Password must include uppercase, lowercase, number, special character, and be at least 6 characters long"
+            regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*\\W).{8,20}$",
+            message = "Password must include uppercase, lowercase, number, special character, and be at least 8 characters long"
     )
     @Schema(example = "Kishor65473@@##")
     private String newPassword;

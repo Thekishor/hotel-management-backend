@@ -35,7 +35,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         CustomUserDetails customUserDetails =
                 (CustomUserDetails) customUserDetailsService.loadUserByUsername(username);
 
-        if (customUserDetails == null || !passwordEncoder.matches(password, customUserDetails.getPassword())) {
+        if (customUserDetails == null || !passwordEncoder
+                .matches(password, customUserDetails.getPassword())
+        ) {
             bruteForceProtectionService.loginFailed(username);
             throw new BusinessException(ErrorCode.BAD_CREDENTIALS);
         }
