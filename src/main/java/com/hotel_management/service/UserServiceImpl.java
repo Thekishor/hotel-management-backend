@@ -60,7 +60,7 @@ public class UserServiceImpl implements UserService {
     private final ObjectMapper objectMapper;
 
     private static final String NOT_FOUND_USER_KEY = "USER_NOT_FOUND:";
-    private static final long BLOCK_TIME = TimeUnit.MINUTES.toMinutes(10);
+    private static final long BLOCK_TIME = TimeUnit.MINUTES.toMinutes(20);
 
     @Override
     @Transactional
@@ -264,6 +264,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public boolean activatedProfile(String token) {
         if (token == null || token.isEmpty()) {
             log.warn("Activation token should not be null or empty");
@@ -329,6 +330,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public boolean validateResetPasswordToken(
             String token,
             ResetPasswordRequest resetPasswordRequest

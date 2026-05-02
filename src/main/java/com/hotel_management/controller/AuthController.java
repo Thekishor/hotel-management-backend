@@ -8,7 +8,6 @@ import com.hotel_management.dto.response.UserResponse;
 import com.hotel_management.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -20,7 +19,6 @@ import java.time.Duration;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/users/auth")
-@Slf4j
 public class AuthController {
 
     private final UserService userService;
@@ -30,8 +28,6 @@ public class AuthController {
             @Valid @RequestBody UserRequest request) {
 
         UserResponse userResponse = userService.registerUser(request);
-
-        log.info("Registered user: {}", userResponse);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.successWithData(

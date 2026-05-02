@@ -1,3 +1,4 @@
+.idea
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
@@ -17,7 +18,6 @@ target/
 .env
 
 ### IntelliJ IDEA ###
-.idea
 *.iws
 *.iml
 *.ipr
