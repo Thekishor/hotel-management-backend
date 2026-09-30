@@ -31,7 +31,7 @@ public class AuthController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.successWithData(
-                        "Please check your email to verify your account",
+                        "Account created successfully. Please verify your email to continue.",
                         userResponse
                 ));
     }
@@ -45,13 +45,12 @@ public class AuthController {
         if (isActivated) {
             return ResponseEntity.status(HttpStatus.OK)
                     .body(ApiResponse.success(
-                            "Profile activated successfully"
+                            "User verified successfully"
                     ));
         } else {
-            return ResponseEntity.status(HttpStatus.GONE)
-                    .body(ApiResponse.error(
-                            "Email verification link expired. Please sign up again",
-                            410
+            return ResponseEntity.status(HttpStatus.OK)
+                    .body(ApiResponse.success(
+                            "Your verification link has expired. A new verification email has been sent to your registered email address."
                     ));
         }
     }
@@ -67,10 +66,10 @@ public class AuthController {
         ResponseCookie responseCookie = ResponseCookie
                 .from("refresh_token", authResult.refreshToken())
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .path("/")
                 .maxAge(Duration.ofDays(5))
-                .sameSite("Lax")
+                .sameSite("strict")
                 .build();
 
         return ResponseEntity.status(HttpStatus.OK)

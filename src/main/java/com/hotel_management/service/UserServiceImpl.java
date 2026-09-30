@@ -272,6 +272,7 @@ public class UserServiceImpl implements UserService {
         }
         VerificationToken verificationToken =
                 verificationTokenRepository.findByActivationToken(token);
+
         User user = userRepository.findById(verificationToken.getUser().getId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
@@ -284,6 +285,9 @@ public class UserServiceImpl implements UserService {
         } else {
             verificationTokenRepository.delete(verificationToken);
             userRepository.delete(user);
+
+            // again send verification link to the user to verify email
+            saveVerificationToken(user);
             return false;
         }
     }
